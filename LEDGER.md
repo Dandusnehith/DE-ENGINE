@@ -22,3 +22,9 @@ are centre-based virtual pixels, +Y down; simulation uses metres internally.
 
 Verification policy: record test scope, regressions and next steps here.
 Neither a successful compile nor a generated template counts as interactive acceptance.
+
+## 2 — storage checkpoint
+Release build succeeded. `project_io` passed with real temporary files: creation
+in a path with spaces, scene round trip, rename by stable asset ID, PNG decode,
+SQLite index, path traversal rejection, duplicate creation protection. CMake
+initially included Box2D's demo targets; forced both upstream cache flags off.
