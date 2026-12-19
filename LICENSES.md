@@ -7,7 +7,7 @@ DOT ENGINE code and original Sunfall Relay art: Dandusnehith / DS_DEX_DEV Studio
 * Box2D 2.4.1: MIT, https://github.com/erincatto/box2d/tree/v2.4.1
 * Lua 5.4.8: MIT, https://www.lua.org/license.html
 * MinGW-w64, winpthreads, GCC 15.1 runtimes: see accompanying notices including the GCC Runtime Library Exception.
-* SQLite: public domain, included by Qt. JPEG: see Qt's bundled libjpeg-turbo notices.
+* SQLite: public domain, included by Qt. This software is based in part on the work of the Independent JPEG Group. The distribution also includes portions of the FreeType software, copyright The FreeType Project (www.freetype.org). All rights reserved.
 * Inno Setup 6.7.3 builds the installer; its compiler is not included. Terms: https://jrsoftware.org/files/is/license.txt
 
-Release engineering: retain the licenses and arrange corresponding-source availability for the actual distributed binaries. Review Qt bundled third-party attribution and Inno commercial terms before external distribution.
+The Windows archive includes license texts and attribution for the linked Qt modules and embedded third-party components in `Licenses/`. Matching unmodified Qt Base sources are available at https://github.com/qt/qtbase/archive/refs/tags/v6.12.1.tar.gz and alongside this release as a separate source archive. The Qt DLLs may be replaced with compatible builds. Use the Qt 6.12.1 MinGW x64 kit and the instructions in BUILD_INSTRUCTIONS.md to rebuild the applications. Keep dependency notices with copies of the software.

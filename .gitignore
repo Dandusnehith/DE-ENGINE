@@ -1,4 +1,5 @@
 DOT_ENGINE_RELEASE/
+BUILD/
 out/
 *.user
 *.log

@@ -71,3 +71,13 @@ shared inventory, quest stage, health and a global in slot 3, loads the slot in
 a fresh Lua game and checks the resulting HUD string. An incompatible save
 reports an error and preserves the live data. Publish validation redirects
 its save directory to a temporary folder.
+
+## 13 — authored projects, not just template playback
+Release CTest 9/9. Both new Qt authoring tests remove the original player,
+pickups and counter from a temporary platformer. They use the normal import
+dialog, entity actions and Inspector; create a fresh graph pair via the node
+browser and connect pins by mouse, or write a new Lua pair in Code Studio;
+then create the HUD, step gameplay, save, reopen and publish. The standalone
+EXEs receive the same input replay. The harness calls the publishing service
+directly rather than interacting with Explorer. Initial acceptance is automated
+and split between Qt Test, Windows UI Automation and runtime replay.

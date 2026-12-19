@@ -20,6 +20,7 @@ foreach($dir in @("platforms","sqldrivers","imageformats","Player","Resources"))
     Tree "$bin\$dir" "$apps\$dir"
 }
 Copy-Item "$repo\docs\Manual.html" "$apps\Resources" -Force
+Copy-Item "$repo\tools\README.txt" $apps -Force
 Copy-Item "$repo\LICENSES.md" $legal -Force
 Copy-Item "$Build\_deps\box-src\LICENSE" "$legal\Box2D.txt" -Force
 Copy-Item "$Build\_deps\sdl-src\LICENSE.txt" "$legal\SDL.txt" -Force
@@ -33,6 +34,12 @@ if(!(Test-Path $lgpl)){
 }
 if((Get-FileHash $lgpl).Hash -ne "DA7EABB7BAFDF7D3AE5E9F223AA5BDC1EECE45AC569DC21B3B037520B4464768"){throw "Qt LGPL hash mismatch"}
 Copy-Item $lgpl $legal -Force
+$qtSource=Join-Path (Split-Path $Build) "dot-qtbase.tar.gz"
+if(!(Test-Path $qtSource)){
+    curl.exe -fsSL https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.12.1 -o $qtSource
+}
+python "$PSScriptRoot\notices.py" "$Qt\6.12.1\mingw_64\sbom\qtbase-6.12.1.spdx.json" $qtSource "$legal\Qt-Third-Party.txt"
+if($LASTEXITCODE){throw "Qt notices failed"}
 Tree $legal "$bin\Licenses"
 Tree "$apps\Player" "$release\Runtime\Core"
 Folder "$release\Runtime\Libraries"
@@ -50,12 +57,23 @@ foreach($mode in @("flow","lua")){
 }
 Tree "$repo\docs" "$release\Documentation\User Manual"
 Copy-Item "$repo\tools\dot.png" "$release\Documentation\User Manual" -Force
+Folder "$release\SDK\Headers"
+Folder "$release\SDK\Libraries"
+Folder "$release\SDK\Documentation"
+Copy-Item "$repo\engine\*.h" "$release\SDK\Headers" -Force
+Copy-Item "$Build\libengine.a","$Build\liblua54.a","$Build\box\bin\libbox2d.a" "$release\SDK\Libraries" -Force
+Copy-Item "$repo\docs\NativeNodes.md" "$release\SDK\Documentation" -Force
+Tree "$repo\sdk" "$release\SDK\Examples"
+Tree "$Build\_deps\box-src\include\box2d" "$release\SDK\Headers\box2d"
+Folder "$release\Documentation\Visual Flow"
+Copy-Item "$repo\docs\NativeNodes.md" "$release\Documentation\Visual Flow" -Force
+Copy-Item "$Build\Nodes.md" "$release\Documentation\Visual Flow" -Force
 Tree "$repo\tests" "$release\Tests\Automated Tests"
 Copy-Item "$Build\Testing\Temporary\LastTest.log" "$release\Tests" -Force
 foreach($image in @("scene","flow","game","code")){
     Copy-Item "$Build\$image.png" "$release\Tests" -Force
 }
-foreach($item in @("desktop","engine","player","tests","tools","templates","docs")){
+foreach($item in @("desktop","engine","player","tests","tools","templates","docs","sdk")){
     Tree "$repo\$item" "$source\$item"
 }
 Copy-Item "$repo\*.md","$repo\build.ps1","$repo\CMakeLists.txt","$repo\.clang-format","$repo\.gitignore" $source -Force

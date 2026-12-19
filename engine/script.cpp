@@ -4,15 +4,26 @@ namespace de {
 namespace {
 // One bounded state per entity. Do not expose filesystem, dynamic loaders,
 // protected calls, coroutines or the debug library to gameplay scripts.
-void* allocate(void* ctx,void* ptr,size_t before,size_t size){
-    auto& used=*static_cast<size_t*>(ctx);
-    if(!ptr)before=0;
-    if(!size){used-=before;free(ptr);return nullptr;}
-    if(size>8*1024*1024||used-before+size>8*1024*1024)return nullptr;
-    void* p=realloc(ptr,size);if(p)used=used-before+size;return p;
+void* allocate(void* ctx, void* ptr, size_t before, size_t size) {
+    auto& used = *static_cast<size_t*>(ctx);
+    if (!ptr)
+        before = 0;
+    if (!size) {
+        used -= before;
+        free(ptr);
+        return nullptr;
+    }
+    if (size > 8 * 1024 * 1024 || used - before + size > 8 * 1024 * 1024)
+        return nullptr;
+    void* p = realloc(ptr, size);
+    if (p)
+        used = used - before + size;
+    return p;
 }
-void limit(lua_State* l,lua_Debug*){luaL_error(l,"Instruction limit (100000)");}
-const char* bootstrap=R"lua(
+void limit(lua_State* l, lua_Debug*) {
+    luaL_error(l, "Instruction limit (100000)");
+}
+const char* bootstrap = R"lua(
 local setmeta = setmetatable
 setmetatable=nil
 local v={}
@@ -38,85 +49,162 @@ return function(event,x,y,vx,vy,grounded,tag,dt,score,angle)
       self.score,self.transform.rotation,self.playSound,self.burst,self.destroy
 end
 )lua";
-Frame* context(lua_State* l){return *static_cast<Frame**>(lua_getextraspace(l));}
-int held(lua_State* l){
-    const char* key=luaL_checkstring(l,1);
-    auto* f=context(l);lua_pushboolean(l,f&&f->held.contains(QString::fromUtf8(key).toUpper()));return 1;
+Frame* context(lua_State* l) {
+    return *static_cast<Frame**>(lua_getextraspace(l));
 }
-int get(lua_State* l){
-    auto key=luaL_checkstring(l,1);auto* f=context(l);
-    lua_pushnumber(l,f?f->s.vars.value(QString::fromUtf8(key)):0);return 1;
+int held(lua_State* l) {
+    const char* key = luaL_checkstring(l, 1);
+    auto* f = context(l);
+    lua_pushboolean(l, f && f->held.contains(QString::fromUtf8(key).toUpper()));
+    return 1;
 }
-int set(lua_State* l){
-    auto key=luaL_checkstring(l,1);double value=luaL_checknumber(l,2);auto* f=context(l);
-    if(f&&std::isfinite(value)&&strlen(key)<=128&&f->s.vars.size()<512)f->s.vars[QString::fromUtf8(key)]=value;
+int get(lua_State* l) {
+    auto key = luaL_checkstring(l, 1);
+    auto* f = context(l);
+    lua_pushnumber(l, f ? f->s.vars.value(QString::fromUtf8(key)) : 0);
+    return 1;
+}
+int set(lua_State* l) {
+    auto key = luaL_checkstring(l, 1);
+    double value = luaL_checknumber(l, 2);
+    auto* f = context(l);
+    if (f && std::isfinite(value) && strlen(key) <= 128 && f->s.vars.size() < 512)
+        f->s.vars[QString::fromUtf8(key)] = value;
     return 0;
 }
-int gameplay(lua_State* l){
-    auto* f=context(l);if(!f)return luaL_error(l,"Game calls require an event");
-    auto op=int(lua_tointeger(l,lua_upvalueindex(1)));
-    const char* key=op<6?luaL_checkstring(l,1):"";
-    double value=luaL_optnumber(l,op<6?2:1,0);
-    if(!std::isfinite(value)||strlen(key)>128)return luaL_error(l,"Invalid Game argument");
-    if((op==6||op==7)&&(value<0||value>9||std::trunc(value)!=value))return luaL_error(l,"Expected slot 0..9");
-    auto& g=f->game;
-    switch(op){
-        case 0:g.adjust(key,value);break;
-        case 1:value=g.items.value(key);break;
-        case 2:g.quest(key,int(qBound(0.,value,65535.)));break;
-        case 3:value=g.quests.value(key);break;
-        case 4:g.writeValue(key,value);break;
-        case 5:value=g.values.value(key);break;
-        case 6:g.saveRequest=int(value);break;
-        case 7:g.loadRequest=int(value);break;
-        case 8:g.damage(value);break;
-        case 9:value=g.health;break;
-        case 10:g.currency=qBound(0.,g.currency+value,1e12);value=g.currency;break;
-        case 11:g.experience=qBound(0.,g.experience+value,1e12);value=g.experience;break;
+int gameplay(lua_State* l) {
+    auto* f = context(l);
+    if (!f)
+        return luaL_error(l, "Game calls require an event");
+    auto op = int(lua_tointeger(l, lua_upvalueindex(1)));
+    const char* key = op < 6 ? luaL_checkstring(l, 1) : "";
+    double value = luaL_optnumber(l, op < 6 ? 2 : 1, 0);
+    if (!std::isfinite(value) || strlen(key) > 128)
+        return luaL_error(l, "Invalid Game argument");
+    if ((op == 6 || op == 7) && (value < 0 || value > 9 || std::trunc(value) != value))
+        return luaL_error(l, "Expected slot 0..9");
+    auto& g = f->game;
+    switch (op) {
+    case 0:
+        g.adjust(key, value);
+        break;
+    case 1:
+        value = g.items.value(key);
+        break;
+    case 2:
+        g.quest(key, int(qBound(0., value, 65535.)));
+        break;
+    case 3:
+        value = g.quests.value(key);
+        break;
+    case 4:
+        g.writeValue(key, value);
+        break;
+    case 5:
+        value = g.values.value(key);
+        break;
+    case 6:
+        g.saveRequest = int(value);
+        break;
+    case 7:
+        g.loadRequest = int(value);
+        break;
+    case 8:
+        g.damage(value);
+        break;
+    case 9:
+        value = g.health;
+        break;
+    case 10:
+        g.currency = qBound(0., g.currency + value, 1e12);
+        value = g.currency;
+        break;
+    case 11:
+        g.experience = qBound(0., g.experience + value, 1e12);
+        value = g.experience;
+        break;
     }
-    lua_pushnumber(l,value);return 1;
+    lua_pushnumber(l, value);
+    return 1;
 }
+} // namespace
+void Script::check(int status) {
+    if (status != LUA_OK)
+        throw std::runtime_error((file + ": " + QString::fromUtf8(lua_tostring(L, -1))).toStdString());
 }
-void Script::check(int status){
-    if(status!=LUA_OK)throw std::runtime_error((file+": "+QString::fromUtf8(lua_tostring(L,-1))).toStdString());
-}
-Script::Script(QString path):file(path){
-    auto code=read(path);L=lua_newstate(allocate,&memory);require(L,"Lua allocation failed");
-    try{
-        *static_cast<Frame**>(lua_getextraspace(L))=nullptr;
-        luaL_requiref(L,"_G",luaopen_base,1);lua_pop(L,1);
-        luaL_requiref(L,"math",luaopen_math,1);lua_pop(L,1);
-        luaL_requiref(L,"table",luaopen_table,1);lua_pop(L,1);
-        for(auto key:{"load","loadfile","dofile","pcall","xpcall","collectgarbage","getmetatable","print","warn"}){
-            lua_pushnil(L);lua_setglobal(L,key);
+Script::Script(QString path) : file(path) {
+    auto code = read(path);
+    L = lua_newstate(allocate, &memory);
+    require(L, "Lua allocation failed");
+    try {
+        *static_cast<Frame**>(lua_getextraspace(L)) = nullptr;
+        luaL_requiref(L, "_G", luaopen_base, 1);
+        lua_pop(L, 1);
+        luaL_requiref(L, "math", luaopen_math, 1);
+        lua_pop(L, 1);
+        luaL_requiref(L, "table", luaopen_table, 1);
+        lua_pop(L, 1);
+        for (auto key : {"load", "loadfile", "dofile", "pcall", "xpcall", "collectgarbage", "getmetatable",
+                         "print", "warn"}) {
+            lua_pushnil(L);
+            lua_setglobal(L, key);
         }
-        lua_newtable(L);lua_pushcfunction(L,held);lua_setfield(L,-2,"is_pressed");lua_setglobal(L,"Input");
-        lua_newtable(L);lua_pushcfunction(L,get);lua_setfield(L,-2,"get");lua_pushcfunction(L,set);lua_setfield(L,-2,"set");lua_setglobal(L,"Flow");
-        lua_newtable(L);int op=0;
-        for(auto key:{"add_item","count","set_quest","quest","set","get","save","load","damage","health","currency","xp"}){
-            lua_pushinteger(L,op++);lua_pushcclosure(L,gameplay,1);lua_setfield(L,-2,key);
+        lua_newtable(L);
+        lua_pushcfunction(L, held);
+        lua_setfield(L, -2, "is_pressed");
+        lua_setglobal(L, "Input");
+        lua_newtable(L);
+        lua_pushcfunction(L, get);
+        lua_setfield(L, -2, "get");
+        lua_pushcfunction(L, set);
+        lua_setfield(L, -2, "set");
+        lua_setglobal(L, "Flow");
+        lua_newtable(L);
+        int op = 0;
+        for (auto key : {"add_item", "count", "set_quest", "quest", "set", "get", "save", "load", "damage",
+                         "health", "currency", "xp"}) {
+            lua_pushinteger(L, op++);
+            lua_pushcclosure(L, gameplay, 1);
+            lua_setfield(L, -2, key);
         }
-        lua_setglobal(L,"Game");
-        check(luaL_loadstring(L,bootstrap));check(lua_pcall(L,0,1,0));
-        check(luaL_loadbufferx(L,code.data(),code.size(),("@"+path).toUtf8(),"t"));
-        lua_sethook(L,limit,LUA_MASKCOUNT,100000);check(lua_pcall(L,0,0,0));
-    }catch(...){lua_close(L);throw;}
-}
-Script::~Script(){lua_close(L);}
-void Script::run(QString event,Frame& f){
-    *static_cast<Frame**>(lua_getextraspace(L))=&f;
-    lua_pushvalue(L,1);lua_pushstring(L,event.toUtf8());
-    for(auto value:{f.e.x,f.e.y,f.s.vx,f.s.vy})lua_pushnumber(L,value);
-    lua_pushboolean(L,f.s.grounded);lua_pushstring(L,f.other.toUtf8());lua_pushnumber(L,Frame::dt);
-    lua_pushnumber(L,f.score);lua_pushnumber(L,f.e.angle);
-    lua_sethook(L,limit,LUA_MASKCOUNT,100000);auto result=lua_pcall(L,10,9,0);
-    *static_cast<Frame**>(lua_getextraspace(L))=nullptr;check(result);
-    int index=2;
-    for(auto ptr:{&f.e.x,&f.e.y,&f.s.vx,&f.s.vy,&f.score,&f.e.angle}){
-        require(lua_isnumber(L,index)&&std::isfinite(lua_tonumber(L,index)),file+": expected finite number");
-        *ptr=lua_tonumber(L,index++);
+        lua_setglobal(L, "Game");
+        check(luaL_loadstring(L, bootstrap));
+        check(lua_pcall(L, 0, 1, 0));
+        check(luaL_loadbufferx(L, code.data(), code.size(), ("@" + path).toUtf8(), "t"));
+        lua_sethook(L, limit, LUA_MASKCOUNT, 100000);
+        check(lua_pcall(L, 0, 0, 0));
+    } catch (...) {
+        lua_close(L);
+        throw;
     }
-    f.s.play|=lua_toboolean(L,8);f.s.emitBurst|=lua_toboolean(L,9);f.s.dead|=lua_toboolean(L,10);
-    lua_settop(L,1);
 }
+Script::~Script() {
+    lua_close(L);
 }
+void Script::run(QString event, Frame& f) {
+    *static_cast<Frame**>(lua_getextraspace(L)) = &f;
+    lua_pushvalue(L, 1);
+    lua_pushstring(L, event.toUtf8());
+    for (auto value : {f.e.x, f.e.y, f.s.vx, f.s.vy})
+        lua_pushnumber(L, value);
+    lua_pushboolean(L, f.s.grounded);
+    lua_pushstring(L, f.other.toUtf8());
+    lua_pushnumber(L, Frame::dt);
+    lua_pushnumber(L, f.score);
+    lua_pushnumber(L, f.e.angle);
+    lua_sethook(L, limit, LUA_MASKCOUNT, 100000);
+    auto result = lua_pcall(L, 10, 9, 0);
+    *static_cast<Frame**>(lua_getextraspace(L)) = nullptr;
+    check(result);
+    int index = 2;
+    for (auto ptr : {&f.e.x, &f.e.y, &f.s.vx, &f.s.vy, &f.score, &f.e.angle}) {
+        require(lua_isnumber(L, index) && std::isfinite(lua_tonumber(L, index)),
+                file + ": expected finite number");
+        *ptr = lua_tonumber(L, index++);
+    }
+    f.s.play |= lua_toboolean(L, 8);
+    f.s.emitBurst |= lua_toboolean(L, 9);
+    f.s.dead |= lua_toboolean(L, 10);
+    lua_settop(L, 1);
+}
+} // namespace de

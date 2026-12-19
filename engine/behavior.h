@@ -3,11 +3,11 @@
 struct lua_State;
 namespace de {
 struct State {
-    double vx=0,vy=0;
-    bool grounded=false,dead=false,play=false,stop=false,emitBurst=false;
-    QHash<QString,double> vars;
-    QHash<QString,QList<double>> arrays;
-    QHash<QString,QHash<int,double>> dictionaries;
+    double vx = 0, vy = 0;
+    bool grounded = false, dead = false, play = false, stop = false, emitBurst = false;
+    QHash<QString, double> vars;
+    QHash<QString, QList<double>> arrays;
+    QHash<QString, QHash<int, double>> dictionaries;
 };
 struct Frame {
     Entity& e;
@@ -18,39 +18,40 @@ struct Frame {
     QString other;
     QStringList& log;
     Gameplay& game;
-    static constexpr double dt=1./60;
+    static constexpr double dt = 1. / 60;
 };
 struct NodeType {
-    QString group,output,a,b,field;
-    using Operation=std::function<double(Frame&,double,double,QString)>;
+    QString group, output, a, b, field;
+    using Operation = std::function<double(Frame&, double, double, QString)>;
     Operation run;
-    bool event()const{return group=="Event";}
-    bool exec()const{return output=="Exec";}
+    bool event() const { return group == "Event"; }
+    bool exec() const { return output == "Exec"; }
 };
-QMap<QString,NodeType>& library();
+QMap<QString, NodeType>& library();
 struct Node {
-    QString op,param;
+    QString op, param;
     QPointF pos;
-    int next=-1,alt=-1,a=-1,b=-1;
-    double va=0,vb=0;
-    bool breakpoint=false;
+    int next = -1, alt = -1, a = -1, b = -1;
+    double va = 0, vb = 0;
+    bool breakpoint = false;
 };
 struct Graph {
     QList<Node> nodes;
     static Graph load(Json);
-    Json json()const;
-    void validate()const;
-    void run(QString event,Frame&,QList<int>& trace,bool& hit)const;
+    Json json() const;
+    void validate() const;
+    void run(QString event, Frame&, QList<int>& trace, bool& hit) const;
 };
 class Script {
-    size_t memory=0;
-    lua_State* L=nullptr;
+    size_t memory = 0;
+    lua_State* L = nullptr;
     QString file;
     void check(int status);
-public:
+
+  public:
     explicit Script(QString path);
     ~Script();
-    Script(const Script&)=delete;
-    void run(QString event,Frame&);
+    Script(const Script&) = delete;
+    void run(QString event, Frame&);
 };
-}
+} // namespace de
