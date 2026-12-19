@@ -38,8 +38,8 @@ Name: "{userdesktop}\DOT ENGINE HUB"; Filename: "{app}\DOT ENGINE HUB.exe"; Task
 Name: "{userdesktop}\DOT ENGINE EDITOR"; Filename: "{app}\DOT ENGINE EDITOR.exe"; Tasks: desktop
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\.dotproj\OpenWithProgids"; ValueType: string; ValueName: "DOTENGINE.Project.1"; ValueData: ""; Flags: uninsdeletevalue; Tasks: associate
-Root: HKCU; Subkey: "Software\Classes\.dotproj"; ValueType: string; ValueName: ""; ValueData: "DOTENGINE.Project.1"; Flags: createvalueifdoesntexist uninsdeletevalue; Tasks: associate; Check: CanAssociate
+Root: HKCU; Subkey: "Software\Classes\.dotproj"; ValueType: string; ValueName: ""; ValueData: "DOTENGINE.Project.1"; Flags: createvalueifdoesntexist uninsdeletevalue uninsdeletekeyifempty; Tasks: associate; Check: CanAssociate
+Root: HKCU; Subkey: "Software\Classes\.dotproj\OpenWithProgids"; ValueType: string; ValueName: "DOTENGINE.Project.1"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: associate
 Root: HKCU; Subkey: "Software\Classes\DOTENGINE.Project.1"; ValueType: string; ValueName: ""; ValueData: "DOT ENGINE project"; Flags: uninsdeletekey; Tasks: associate
 Root: HKCU; Subkey: "Software\Classes\DOTENGINE.Project.1\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\DOT ENGINE EDITOR.exe,0"; Tasks: associate
 Root: HKCU; Subkey: "Software\Classes\DOTENGINE.Project.1\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\DOT ENGINE EDITOR.exe"" ""%1"""; Tasks: associate

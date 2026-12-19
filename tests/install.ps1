@@ -5,7 +5,9 @@ $install="$base\Program Files\DOT ENGINE"
 $menu="$env:APPDATA\Microsoft\Windows\Start Menu\Programs\DOT ENGINE"
 $classes='HKCU:\Software\Classes'
 $id='{2E50F72A-905C-459E-8170-7F2D596AC460}_is1'
-if(!$Archive -and ((Test-Path "$classes\.dotproj") -or (Test-Path "$classes\DOTENGINE.Project.1") -or (Test-Path $menu) -or (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$id"))){throw "Run on a test profile with no previous DOT installation."}
+$association=Get-Item "$classes\.dotproj" -ErrorAction SilentlyContinue
+$openWith=Get-Item "$classes\.dotproj\OpenWithProgids" -ErrorAction SilentlyContinue
+if(!$Archive -and ($association.ValueCount -or $openWith.ValueCount -or (Test-Path "$classes\DOTENGINE.Project.1") -or (Test-Path $menu) -or (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$id"))){throw "Run on a test profile with no previous DOT installation."}
 New-Item -ItemType Directory $base | Out-Null
 Write-Output "QA directory: $base"
 function Check([bool]$ok,[string]$message){
@@ -122,6 +124,7 @@ try{
     if(!$Archive){
         $uninstall=Start-Process "$install\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$base\uninstall.log`"" -Wait -PassThru
         Check (!(Test-Path "$install\DOT ENGINE EDITOR.exe") -and !(Test-Path "$menu\DOT ENGINE HUB.lnk")) 'Uninstall binaries and shortcuts'
+        Check (!(Test-Path "$classes\DOTENGINE.Project.1") -and !(Test-Path "$classes\.dotproj")) 'Uninstall test file association'
     }
     if($manifest){Check (Test-Path $manifest) 'Project preserved'}
 }

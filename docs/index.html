@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101316">
+  <title>DE ENGINE — Native 2D game development for Windows</title>
+  <meta name="description" content="Build a 2D game in a native Windows editor. Wire gameplay in Visual Flow, write Lua, and export a standalone Windows build.">
+  <link rel="icon" href="dot.png">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><nav class="wrap" aria-label="Main">
+    <a class="wordmark" href="./"><img src="dot.png" width="38" height="38" alt="">DE ENGINE</a>
+    <div class="links">
+      <a href="#workflow">Workflow</a>
+      <a href="guide.html">Docs</a>
+      <a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <a class="nav-download" href="#download">Download <span aria-hidden="true">↓</span></a>
+  </nav></header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap intro">
+        <div class="copy">
+          <div class="eyebrow"><i></i>Native 2D engine &nbsp; / &nbsp; v0.1.0</div>
+          <h1>From first sprite<br>to <em>Windows&nbsp;.exe</em></h1>
+          <p>Lay out a level, wire up movement in Visual Flow or Lua, then play and export from the same editor.</p>
+          <div class="actions">
+            <a class="cta" href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.1.0/DE-ENGINE-Windows-x64-v0.1.0.zip">
+              <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zm9 0h8v8H9zM0 9h8v8H0zm9 0h8v8H9z"/></svg>
+              Download for Windows
+            </a>
+            <a class="textlink" href="guide.html">Get started <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="spec">Windows 11 x64 &nbsp; · &nbsp; ZIP archive &nbsp; · &nbsp; OpenGL 3.3</p>
+        </div>
+        <figure class="showcase">
+          <div class="gallery" aria-label="Editor screenshots" role="group">
+            <button aria-pressed="true" data-view="scene">Scene</button>
+            <button aria-pressed="false" data-view="flow">Visual Flow</button>
+            <button aria-pressed="false" data-view="code">Lua</button>
+            <button aria-pressed="false" data-view="game">Play</button>
+          </div>
+          <a class="image-link" href="screens/scene.png" aria-label="Open full-size editor screenshot">
+            <img id="screen" src="screens/scene.png" width="1390" height="830" alt="DE ENGINE scene editor showing the Courier and platforms in Relay Valley">
+          </a>
+          <figcaption><span id="caption" aria-live="polite">Sunfall Relay · Scene editor</span><span>View full size ↗</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap workflow" id="workflow">
+      <div class="eyebrow">The workflow</div>
+      <h2>One level, two ways to script it.</h2>
+      <div class="steps">
+        <article><div class="index">01 &nbsp;/&nbsp; Scene</div><h3>Set the stage</h3><p>Paint tiles, draw a sprite, and place linked prefabs. Set gravity and collisions in the Inspector, then check contacts in the physics overlay.</p></article>
+        <article><div class="index">02 &nbsp;/&nbsp; Behavior</div><h3>Connect pins or write Lua</h3><p>Start with the platformer in either language. Set a breakpoint on the jump branch, or change the jump velocity in the Lua editor and replay.</p></article>
+        <article><div class="index">03 &nbsp;/&nbsp; Runtime</div><h3>Export a game folder</h3><p>Press Ctrl+B to package the player, project data and libraries. Share the whole output folder. Players don't need the Editor or a compiler.</p></article>
+      </div>
+      <a class="textlink" href="Manual.html">Build your first movement graph <span aria-hidden="true">→</span></a>
+    </section>
+    <section class="download" id="download"><div class="wrap">
+      <div><div class="eyebrow">Windows release &nbsp;/&nbsp; 0.1.0</div><h2>DE ENGINE for Windows</h2>
+        <p>Extract the ZIP and open <code>DOT ENGINE HUB.exe</code>.<br>Choose a folder outside the app for your projects.</p>
+        <a class="textlink" href="https://github.com/Dandusnehith/DE-ENGINE/releases/tag/v0.1.0">Release notes and checksums <span aria-hidden="true">↗</span></a>
+      </div>
+      <a class="cta" href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.1.0/DE-ENGINE-Windows-x64-v0.1.0.zip">Download ZIP · x64 <span aria-hidden="true">↓</span></a>
+    </div></section>
+  </main>
+  <footer class="wrap"><span>Dandusnehith &nbsp; / &nbsp; DS_DEX_DEV Studios</span><div class="links"><a href="guide.html">Documentation</a><a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub</a><a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/LICENSES.md">Licenses</a><span>v0.1.0</span></div></footer>
+</body>
+</html>

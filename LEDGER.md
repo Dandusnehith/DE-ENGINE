@@ -81,3 +81,22 @@ then create the HUD, step gameplay, save, reopen and publish. The standalone
 EXEs receive the same input replay. The harness calls the publishing service
 directly rather than interacting with Explorer. Initial acceptance is automated
 and split between Qt Test, Windows UI Automation and runtime replay.
+
+## 0.1.0 — Windows distribution checkpoint
+Added prefab variants and override propagation, camera follow and parallax,
+sprite tinting, configurable particle emission, pixel drawing and source-level
+extension tests. Inspector undo exposed an implicit-sharing mistake: taking
+a mutable entity reference before checkpointing let the change leak into the
+snapshot. Acquire the write reference after checkpointing. The same fix was
+applied to node dragging. A fresh Release build passed 9/9 tests.
+
+The ZIP contains 44 files and 14 AMD64 PE images. CRC, byte comparisons,
+DLL imports and component attribution were checked. The first archive harness
+lost the child exit status despite a successful replay; switched to synchronous
+execution with explicit status and replay assertions. The archive then passed
+Hub, Editor, dependency path, authoring, direct reopen and exported game
+checks for both languages with a Windows-only PATH. The initial installer left
+empty .dotproj registry keys after uninstall. Added empty-key cleanup.
+The rebuilt setup passed the install, repair, Start Menu, association, both
+authoring paths, direct reopen, uninstall, empty-key removal and project
+preservation checks. Website checked at 320, 390, 768, 1024 and 1440 px.
