@@ -73,7 +73,7 @@ void FlowView::paintEvent(QPaintEvent*){
             if(type.isEmpty())return;p.setPen(ink(type));p.drawText(12,y,name+"   "+(connection<0?QString::number(value):type));
         };
         input(t.a,"A",79,n.a,n.va);input(t.b,"B",104,n.b,n.vb);
-        if(!t.field.isEmpty()){p.setPen(QColor("#ffce87"));p.drawText(12,105,p.fontMetrics().elidedText(n.param.isEmpty()?t.field:n.param,Qt::ElideRight,148));}
+        if(!t.field.isEmpty()){p.setPen(QColor("#ffce87"));p.drawText(t.b.isEmpty()?12:91,105,p.fontMetrics().elidedText(n.param.isEmpty()?t.field:n.param,Qt::ElideRight,t.b.isEmpty()?148:75));}
         p.restore();
     }
     for(auto pin:pins()){p.setPen(QPen(QColor("#15171c"),2));p.setBrush(ink(pin.type));p.drawEllipse(pin.pos,6,6);}

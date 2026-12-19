@@ -80,6 +80,8 @@ QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0}
 }
 inline void init(QString app){
     qApp->setOrganizationName("DS_DEX_DEV Studios");qApp->setApplicationName(app);
+    auto profile=qEnvironmentVariable("DE_TEST_PROFILE");
+    if(!profile.isEmpty()){QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,profile);}
     qApp->setWindowIcon(QIcon(resources()+"/dot.png"));theme(QSettings().value("light").toBool());log("Started "+app);
 }
 inline void toggleTheme(){QSettings s;bool light=!s.value("light").toBool();s.setValue("light",light);theme(light);}

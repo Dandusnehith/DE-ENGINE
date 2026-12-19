@@ -21,6 +21,8 @@ void Audio::tick(){
 }
 World::World(Project p,bool audio,const QMap<QString,QString>& overrides):sound(audio),project(std::move(p)),actors(project.scene.entities.size()){
     project.validate();physics.SetContactListener(this);
+    auto identity=QCryptographicHash::hash(project.name.toUtf8(),QCryptographicHash::Sha256).toHex().left(24);
+    data.directory=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)+"/Saves/"+QString::fromLatin1(identity);
     for(int i=0;i<actors.size();++i){
         auto& e=project.scene.entities[i];auto& a=actors[i];
         if(!e.flow.isEmpty())a.graph=Graph::load(document(overrides.value(e.flow,project.asset(e.flow))));
@@ -48,7 +50,7 @@ void World::contact(b2Contact* c,bool enter){
 void World::pause(bool value){for(auto& a:actors)a.audio.pause(value);}
 void World::dispatch(int i,QString event,QString other){
     auto& a=actors[i];if(a.state.dead)return;
-    auto& e=project.scene.entities[i];Frame frame{e,a.state,held,pressed,score,other,messages};
+    auto& e=project.scene.entities[i];Frame frame{e,a.state,held,pressed,score,other,messages,data};
     try{
         a.graph.run(event,frame,a.trace,breakpoint);if(a.script)a.script->run(event,frame);
         for(auto x:{e.x,e.y,e.angle,a.state.vx,a.state.vy})require(std::isfinite(x)&&qAbs(x)<=1e7,"Transform or velocity out of range");
@@ -105,6 +107,9 @@ void World::step(const QSet<QString>& keys,std::optional<QPointF> click){
     }
     for(auto& p:particles){p.life-=Frame::dt;p.v.ry()+=150*Frame::dt;p.p+=p.v*Frame::dt;}
     particles.removeIf([](auto& p){return p.life<=0;});
+    if(data.saveRequest>=0||data.loadRequest>=0){
+        try{data.commit(score);}catch(std::exception& ex){messages<<QString("Save: ")+ex.what();}
+    }
     while(messages.size()>512)messages.removeFirst();
     seconds=++ticks*Frame::dt;tickMs=timer.nsecsElapsed()/1e6;
 }
@@ -128,7 +133,8 @@ int paint(QPainter& p,const Project& project,Images& images,const World* world,b
         if(!e.text.isEmpty()){
             if(e.screen&&e.tag=="Button"&&e.sprite.isEmpty())p.fillRect(rect,QColor("#23544c"));
             QFont font("Segoe UI");font.setPixelSize(e.font);font.setWeight(QFont::DemiBold);p.setFont(font);p.setPen(QColor(e.color));
-            auto text=e.text;text.replace("{score}",QString::number(world?world->score:0));p.drawText(rect,Qt::AlignCenter,text);++draws;
+            static const Gameplay defaults;
+            auto text=(world?world->data:defaults).format(e.text,world?world->score:0);p.drawText(rect,Qt::AlignCenter,text);++draws;
         }
         if(debug&&e.shape!="None"){
             p.setPen(QPen(e.sensor?QColor("#ffb450"):QColor("#51ffab"),1));

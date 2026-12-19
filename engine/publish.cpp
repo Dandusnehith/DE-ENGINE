@@ -3,7 +3,9 @@
 namespace de {
 QString publish(const Project& p,QString host,QString destination,QString executable){
     safeName(executable);p.validate();
-    World validation(p,false);validation.step({});
+    QTemporaryDir validationSaves;
+    require(validationSaves.isValid(),"Cannot create validation sandbox");
+    World validation(p,false);validation.data.directory=validationSaves.path();validation.step({});
     Images cache;
     for(auto& e:p.scene.entities)if(!e.sprite.isEmpty())cache.get(p,e.sprite);
     QDir out(destination);auto parent=QFileInfo(destination).dir();

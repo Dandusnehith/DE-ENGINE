@@ -1,5 +1,27 @@
 #include "behavior.h"
 namespace de {
+namespace {
+int indexOf(double value,int max=65535){
+    require(std::trunc(value)==value&&value>=0&&value<=max,"Index must be a whole number in range");
+    return int(value);
+}
+double append(State& s,const QString& key,double value){
+    auto& array=s.arrays[key];require(array.size()<4096,"Array size limit");array.append(value);return value;
+}
+double at(State& s,const QString& key,double index,std::optional<double> value={}){
+    auto& array=s.arrays[key];auto i=indexOf(index,array.size()-1);
+    if(value)array[i]=*value;return array[i];
+}
+double dictSet(State& s,const QString& name,double key,double value){
+    auto& dict=s.dictionaries[name];auto i=indexOf(key);
+    require(dict.size()<4096||dict.contains(i),"Dictionary size limit");return dict[i]=value;
+}
+double respawn(Frame& f){
+    if(f.game.checkpoint){
+        f.e.x=f.game.checkpoint->x();f.e.y=f.game.checkpoint->y();f.s.vx=f.s.vy=0;f.game.health=100;
+    }return 0;
+}
+}
 QMap<QString,NodeType>& library(){
     static auto types=[]{
         QMap<QString,NodeType> t;
@@ -47,6 +69,38 @@ QMap<QString,NodeType>& library(){
         EFFECT("Add score",f.score+=a) EFFECT("Rotate",f.e.angle+=a)
         EFFECT("Opacity",f.e.opacity=std::clamp(a,0.,1.))
         EFFECT("Animation speed",f.e.fps=std::clamp(a,0.,240.))
+        NODE("Read global","Data","Number","","","Name",f.game.values.value(key))
+        NODE("Write global","Data","Exec","Number","","Name",(f.game.writeValue(key,a),a))
+        NODE("Array clear","Collections","Exec","","","Array",(f.s.arrays[key].clear(),0))
+        NODE("Array add","Collections","Exec","Number","","Array",append(f.s,key,a))
+        NODE("Array get","Collections","Number","Number","","Array",at(f.s,key,a))
+        NODE("Array set","Collections","Exec","Number","Number","Array",at(f.s,key,a,b))
+        NODE("Array length","Collections","Number","","","Array",f.s.arrays[key].size())
+        NODE("Array contains","Collections","Bool","Number","","Array",f.s.arrays[key].contains(a))
+        NODE("Array remove","Collections","Exec","Number","","Array",(f.s.arrays[key].removeAt(indexOf(a,f.s.arrays[key].size()-1)),0))
+        NODE("Dictionary clear","Collections","Exec","","","Map",(f.s.dictionaries[key].clear(),0))
+        NODE("Dictionary get","Collections","Number","Number","","Map",f.s.dictionaries[key].value(indexOf(a)))
+        NODE("Dictionary set","Collections","Exec","Number","Number","Map",dictSet(f.s,key,a,b))
+        NODE("Dictionary remove","Collections","Exec","Number","","Map",f.s.dictionaries[key].remove(indexOf(a)))
+        NODE("Get health","Gameplay","Number","","","",f.game.health)
+        NODE("Is dead","Gameplay","Bool","","","",f.game.health<=0)
+        NODE("Set health","Gameplay","Exec","Number","","",f.game.health=qBound(0.,a,100.))
+        NODE("Apply damage","Gameplay","Exec","Number","","",(f.game.damage(qMax(0.,a)),0))
+        NODE("Heal","Gameplay","Exec","Number","","",(f.game.damage(-qMax(0.,a)),0))
+        NODE("Add currency","Gameplay","Exec","Number","","",f.game.currency=qBound(0.,f.game.currency+a,1e12))
+        NODE("Get currency","Gameplay","Number","","","",f.game.currency)
+        NODE("Add experience","Gameplay","Exec","Number","","",f.game.experience=qBound(0.,f.game.experience+a,1e12))
+        NODE("Add item","Inventory","Exec","Number","","Item",(f.game.adjust(key,qMax(0.,a)),0))
+        NODE("Remove item","Inventory","Exec","Number","","Item",(f.game.adjust(key,-qMax(0.,a)),0))
+        NODE("Item count","Inventory","Number","","","Item",f.game.items.value(key))
+        NODE("Has item","Inventory","Bool","","","Item",f.game.items.value(key)>0)
+        NODE("Quest stage","Quest","Number","","","Quest",f.game.quests.value(key))
+        NODE("Set quest stage","Quest","Exec","Number","","Quest",(f.game.quest(key,indexOf(a)),0))
+        NODE("Set checkpoint","Gameplay","Exec","","","",(f.game.checkpoint=QPointF(f.e.x,f.e.y),0))
+        NODE("Respawn","Gameplay","Exec","","","",respawn(f))
+        NODE("Save slot","Save","Exec","Number","","",f.game.saveRequest=indexOf(a,9))
+        NODE("Load slot","Save","Exec","Number","","",f.game.loadRequest=indexOf(a,9))
+        NODE("Slot exists","Save","Bool","Number","","",f.game.exists(indexOf(a,9)))
 #undef EFFECT
 #undef MATH
 #undef NODE

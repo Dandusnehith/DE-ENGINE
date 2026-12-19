@@ -28,6 +28,7 @@ Move-Item "$install\Player\Player.exe" "$base\original-player.exe"
 Install 'repair'
 Check ((Get-FileHash "$install\Player\Player.exe").Hash -eq (Get-FileHash "$base\original-player.exe").Hash) 'Rerun restores missing player'
 $env:QT_ACCESSIBILITY="1"
+$env:DE_TEST_PROFILE="$base\Settings"
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $scope=[System.Windows.Automation.TreeScope]::Descendants

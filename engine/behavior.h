@@ -1,11 +1,13 @@
 #pragma once
-#include "project.h"
+#include "gameplay.h"
 struct lua_State;
 namespace de {
 struct State {
     double vx=0,vy=0;
     bool grounded=false,dead=false,play=false,stop=false,emitBurst=false;
     QHash<QString,double> vars;
+    QHash<QString,QList<double>> arrays;
+    QHash<QString,QHash<int,double>> dictionaries;
 };
 struct Frame {
     Entity& e;
@@ -15,6 +17,7 @@ struct Frame {
     double& score;
     QString other;
     QStringList& log;
+    Gameplay& game;
     static constexpr double dt=1./60;
 };
 struct NodeType {

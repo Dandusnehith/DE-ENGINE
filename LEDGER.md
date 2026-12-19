@@ -64,3 +64,10 @@ installed Editor for QA Platformer, closing, reopening directly and uninstall
 with project preserved. The test used default resolution and Flow, not a clean
 VM. The packaged Flow and Lua examples each reported OpenGL 3.3.0, 110 frames,
 contact=true, score=1, minY=204.800064, no audio error messages.
+
+## 10 — gameplay data
+Release CTest 7/7. New test creates named numeric collections in Flow, stores
+shared inventory, quest stage, health and a global in slot 3, loads the slot in
+a fresh Lua game and checks the resulting HUD string. An incompatible save
+reports an error and preserves the live data. Publish validation redirects
+its save directory to a temporary folder.

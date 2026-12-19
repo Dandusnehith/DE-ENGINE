@@ -52,6 +52,30 @@ int set(lua_State* l){
     if(f&&std::isfinite(value)&&strlen(key)<=128&&f->s.vars.size()<512)f->s.vars[QString::fromUtf8(key)]=value;
     return 0;
 }
+int gameplay(lua_State* l){
+    auto* f=context(l);if(!f)return luaL_error(l,"Game calls require an event");
+    auto op=int(lua_tointeger(l,lua_upvalueindex(1)));
+    const char* key=op<6?luaL_checkstring(l,1):"";
+    double value=luaL_optnumber(l,op<6?2:1,0);
+    if(!std::isfinite(value)||strlen(key)>128)return luaL_error(l,"Invalid Game argument");
+    if((op==6||op==7)&&(value<0||value>9||std::trunc(value)!=value))return luaL_error(l,"Expected slot 0..9");
+    auto& g=f->game;
+    switch(op){
+        case 0:g.adjust(key,value);break;
+        case 1:value=g.items.value(key);break;
+        case 2:g.quest(key,int(qBound(0.,value,65535.)));break;
+        case 3:value=g.quests.value(key);break;
+        case 4:g.writeValue(key,value);break;
+        case 5:value=g.values.value(key);break;
+        case 6:g.saveRequest=int(value);break;
+        case 7:g.loadRequest=int(value);break;
+        case 8:g.damage(value);break;
+        case 9:value=g.health;break;
+        case 10:g.currency=qBound(0.,g.currency+value,1e12);value=g.currency;break;
+        case 11:g.experience=qBound(0.,g.experience+value,1e12);value=g.experience;break;
+    }
+    lua_pushnumber(l,value);return 1;
+}
 }
 void Script::check(int status){
     if(status!=LUA_OK)throw std::runtime_error((file+": "+QString::fromUtf8(lua_tostring(L,-1))).toStdString());
@@ -68,6 +92,11 @@ Script::Script(QString path):file(path){
         }
         lua_newtable(L);lua_pushcfunction(L,held);lua_setfield(L,-2,"is_pressed");lua_setglobal(L,"Input");
         lua_newtable(L);lua_pushcfunction(L,get);lua_setfield(L,-2,"get");lua_pushcfunction(L,set);lua_setfield(L,-2,"set");lua_setglobal(L,"Flow");
+        lua_newtable(L);int op=0;
+        for(auto key:{"add_item","count","set_quest","quest","set","get","save","load","damage","health","currency","xp"}){
+            lua_pushinteger(L,op++);lua_pushcclosure(L,gameplay,1);lua_setfield(L,-2,key);
+        }
+        lua_setglobal(L,"Game");
         check(luaL_loadstring(L,bootstrap));check(lua_pcall(L,0,1,0));
         check(luaL_loadbufferx(L,code.data(),code.size(),("@"+path).toUtf8(),"t"));
         lua_sethook(L,limit,LUA_MASKCOUNT,100000);check(lua_pcall(L,0,0,0));

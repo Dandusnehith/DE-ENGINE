@@ -37,6 +37,7 @@ class World:public b2ContactListener {
     bool sound;
 public:
     Project project;
+    Gameplay data;
     std::vector<Actor> actors;
     QStringList messages;
     QList<Particle> particles;
