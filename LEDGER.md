@@ -100,3 +100,23 @@ empty .dotproj registry keys after uninstall. Added empty-key cleanup.
 The rebuilt setup passed the install, repair, Start Menu, association, both
 authoring paths, direct reopen, uninstall, empty-key removal and project
 preservation checks. Website checked at 320, 390, 768, 1024 and 1440 px.
+
+## 0.1.0 — publication verification
+The [Windows release](https://github.com/Dandusnehith/DE-ENGINE/releases/tag/v0.1.0)
+points to `5cf02a3b4007e8321c2e615445675e8464e84c18`. Both public downloads
+returned HTTP 200 and matched the tested files by SHA-256:
+
+| Download | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Windows x64 ZIP | 18,576,553 | `fb4558f45bbd84104076cb1d393379e6a5735e32cf880ad0b1bb25982a7932f3` |
+| Per-user setup | 18,040,431 | `3b450e0bf3a44032d95dfa4bb6576206b9b88589433e458fca7c4b653c8341cc` |
+
+GitHub Pages serves [the site](https://dandusnehith.github.io/DE-ENGINE/)
+from `main:/docs` with HTTPS. Checked all four gallery views in Chrome, the
+guide, manual, repository and release links. Regenerated both local examples
+under `DOT_ENGINE_RELEASE/Examples/v0.1.0/Platformer` and verified each replay.
+
+The current scope is one main scene, Windows x64 exports, CPU-composited
+2D artwork, horizontal sprite sheets and source-level custom nodes. A full
+animation studio, advanced rendering, runtime extension loading and clean
+Windows machine validation remain open.
