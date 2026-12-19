@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "files": {
+    "background": "Assets/background.png",
+    "cover": "Assets/cover.png",
+    "hit": "Assets/hit.wav",
+    "music": "Assets/music.wav",
+    "reward": "Assets/reward.wav",
+    "tap": "Assets/tap.wav",
+    "game": "Scripts/Game.lua"
+  }
+}

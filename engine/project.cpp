@@ -143,7 +143,7 @@ Project Project::open(QString file) {
     p.file = QFileInfo(file).absoluteFilePath();
     p.root = QFileInfo(p.file).absolutePath();
     auto m = document(p.file);
-    require(m["engine"] == "0.1" || m["engine"] == "0.2",
+    require(m["engine"] == "0.1" || m["engine"] == "0.2" || m["engine"] == "0.3",
             "This project requires engine " + m["engine"].toString());
     p.name = safeName(m["name"].toString());
     p.resolution = {m["width"].toInt(), m["height"].toInt()};
@@ -179,7 +179,7 @@ Project Project::create(QString folder, QString name, QSize size, QString source
         p.saveIndex();
     }
     store(p.file, {{"format", 1},
-                   {"engine", "0.2"},
+                   {"engine", "0.3"},
                    {"name", name},
                    {"width", size.width()},
                    {"height", size.height()}});

@@ -8,10 +8,25 @@ int main(int argc, char** argv) {
         require(temp.isValid(), "temp");
         auto host = app.applicationDirPath();
         bool example = app.arguments().contains("--examples");
-        auto p =
-            Project::create(example ? app.arguments().last() : temp.path(),
-                            example && app.arguments().contains("lua") ? "Sunfall Lua" : "Sunfall Relay",
-                            {960, 540}, host + "/Resources/Templates/Platformer");
+        QString name, source;
+        for (int i = 1; i < argc; ++i) {
+            if (QString(argv[i]) == "--name" && i + 1 < argc) {
+                name = QString(argv[++i]);
+            } else if (QString(argv[i]) == "--source" && i + 1 < argc) {
+                source = QString(argv[++i]);
+            }
+        }
+        QString projectName = "Sunfall Relay", projectSource = host + "/Resources/Templates/Platformer";
+        if (example) {
+            if (name.isEmpty())
+                projectName = app.arguments().contains("lua") ? "Sunfall Lua" : "Sunfall Relay";
+            if (source.isEmpty())
+                projectSource = host + "/Resources/Templates/Platformer";
+        } else if (app.arguments().contains("lua")) {
+            projectName = "Sunfall Lua";
+        }
+        auto p = Project::create(example ? app.arguments().last() : temp.path(),
+                                projectName, {960, 540}, projectSource);
         if (app.arguments().contains("lua")) {
             for (auto& e : p.scene.entities)
                 if (!e.flow.isEmpty()) {

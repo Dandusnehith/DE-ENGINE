@@ -99,16 +99,16 @@ void World::contact(b2Contact* c, bool enter) {
                     prefix + (enter ? "Enter" : "Exit")});
 }
 void World::pause(bool value) {
-    music.pause(value || output.muted);
+    music.pause(value || output.muted || previewMute);
     for (auto& effect : effects)
-        effect.pause(value);
+        effect.pause(value || previewMute);
     for (auto& a : actors)
-        a.audio.pause(value);
+        a.audio.pause(value || previewMute);
 }
 void World::presentAudio() {
     if (sound) {
         for (const auto& cue : std::as_const(output.cues)) {
-            if (!cue.loop && output.muted)
+            if (!cue.loop && (output.muted || previewMute))
                 continue;
             try {
                 require(project.assets.value(cue.asset).endsWith(".wav", Qt::CaseInsensitive),
@@ -119,7 +119,7 @@ void World::presentAudio() {
                 messages << ex.what();
             }
         }
-        if (output.muted) {
+        if (output.muted || previewMute) {
             music.pause(true);
             for (auto& effect : effects)
                 effect.stop();
@@ -188,7 +188,7 @@ void World::sync(int i) {
     }
     if (s.stop)
         a.audio.stop();
-    if (sound && s.play && !e.audio.isEmpty()) {
+    if (sound && !previewMute && s.play && !e.audio.isEmpty()) {
         try {
             a.audio.start(project.asset(e.audio), e.volume, e.loop);
         } catch (std::exception& ex) {

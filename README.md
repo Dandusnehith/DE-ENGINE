@@ -2,10 +2,10 @@
 <h1 align="center">DE ENGINE</h1>
 <p align="center">A native 2D game editor and runtime for Windows, built in C++20.</p>
 <p align="center">
-  <a href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.1.0/DE-ENGINE-Windows-x64-v0.1.0.zip"><strong>Download Windows x64</strong></a>
+  <a href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.3.0/DE-ENGINE-Windows-x64-v0.3.0.zip"><strong>Download Windows x64</strong></a>
   &nbsp; · &nbsp; <a href="https://dandusnehith.github.io/DE-ENGINE/">Website</a>
   &nbsp; · &nbsp; <a href="https://dandusnehith.github.io/DE-ENGINE/guide.html">Getting started</a>
-  &nbsp; · &nbsp; <a href="https://github.com/Dandusnehith/DE-ENGINE/releases/tag/v0.1.0">Release notes</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Dandusnehith/DE-ENGINE/releases/tag/v0.3.0">Release notes</a>
 </p>
 
 ![Sunfall Relay open in DOT ENGINE EDITOR, with the Courier selected and its transform visible](docs/screens/scene.png)
@@ -14,7 +14,7 @@
 
 ## Run the Windows build
 
-1. Download the [0.1.0 ZIP](https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.1.0/DE-ENGINE-Windows-x64-v0.1.0.zip) and **extract the entire folder**, or use the [per-user installer](https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.1.0/DE-ENGINE-Setup-x64-v0.1.0.exe).
+1. Download the [0.3.0 ZIP](https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.3.0/DE-ENGINE-Windows-x64-v0.3.0.zip) and **extract the entire folder**, or use the [per-user installer](https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.3.0/DE-ENGINE-Setup-x64-v0.3.0.exe).
 2. Start `DOT ENGINE HUB.exe`. Choose **New project → Platformer**, select Visual Flow or Lua, and save outside the application directory.
 3. Press **F5** to play. Move with **A/D**, jump with **Space**, and stop with **Shift+F5**. Use **Ctrl+B** to export into a new folder. Distribute that whole folder.
 
@@ -34,6 +34,10 @@ Existing `.dotproj` files can also be opened with `DOT ENGINE EDITOR.exe`. The t
 </p>
 
 See the [field guide](https://dandusnehith.github.io/DE-ENGINE/Manual.html), [node reference](docs/Nodes.md) and [compiled node example](docs/NativeNodes.md). This early release targets one main scene, horizontal sprite sheets and Windows Release exports. [Known limitations](RELEASE_NOTES.md#scope-and-limitations) are documented alongside the download.
+
+## Game templates
+
+The repository ships 23 editable, playable template projects: the original Sunfall Relay platformer (Visual Flow and Lua), the Mosslight Post, Vesper Run and Orbit Warden showcase games, and 20 additional workshop games (Prism Break, Copper Rally, Orchard Coil, Driftwell, Moon Lander, Signal Steps, Tidekeeper, Ember Watch, Switchyard, Paper Trail, Constellation, Pair Garden, Lantern Leap, Meteor Loom, Pocket Billiards, Clockwork Pinball, Harbor Stack, Chalk Courier, Glassworks and Foundry Shift). Open a template from the Hub's game templates dialog or from `templates/catalog.json`.
 
 ## Build from source
 

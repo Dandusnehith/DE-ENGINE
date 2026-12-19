@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "projects": [
+    {
+      "name": "Chalk Courier",
+      "genre": "Strategy",
+      "description": "Plan a circuit through ten stops and minimize the distance.",
+      "controls": "Left / Right: choose stop   Space: travel   Z: undo"
+    },
+    {
+      "name": "Clockwork Pinball",
+      "genre": "Physics",
+      "description": "Launch, flip and ricochet off bumpers to reach 1200.",
+      "controls": "Space: launch   Left / Right: flippers"
+    },
+    {
+      "name": "Constellation",
+      "genre": "Memory",
+      "description": "Watch a light pattern and repeat ten growing rounds.",
+      "controls": "Arrows: repeat the sequence"
+    },
+    {
+      "name": "Copper Rally",
+      "genre": "Arcade",
+      "description": "Play a seven-point rally against a measured opponent.",
+      "controls": "Up / Down: paddle"
+    },
+    {
+      "name": "Driftwell",
+      "genre": "Grid",
+      "description": "Rotate falling shapes and clear six rows.",
+      "controls": "Left / Right: move   Up: rotate   Down: fall   Space: drop"
+    },
+    {
+      "name": "Ember Watch",
+      "genre": "Strategy",
+      "description": "Build and upgrade towers across three threatened lanes.",
+      "controls": "Up / Down: lane   Space: build or upgrade"
+    },
+    {
+      "name": "Foundry Shift",
+      "genre": "Timing",
+      "description": "Route thirty cargo crates into their matching bins.",
+      "controls": "Up / Down: bin   Space: route cargo"
+    },
+    {
+      "name": "Glassworks",
+      "genre": "Puzzle",
+      "description": "Slide fifteen numbered tiles into reading order.",
+      "controls": "Arrows: move the empty square"
+    },
+    {
+      "name": "Harbor Stack",
+      "genre": "Timing",
+      "description": "Drop twelve slabs and keep the overlap as your tower narrows.",
+      "controls": "Space: drop slab"
+    },
+    {
+      "name": "Lantern Leap",
+      "genre": "Runner",
+      "description": "Clear twenty hurdles with timed jumps and quick landings.",
+      "controls": "Space: jump   Down: fast-fall"
+    },
+    {
+      "name": "Meteor Loom",
+      "genre": "Physics",
+      "description": "Coast through a moving asteroid field to retrieve ten beacons.",
+      "controls": "Arrows: thrust   Space: brake"
+    },
+    {
+      "name": "Moon Lander",
+      "genre": "Physics",
+      "description": "Manage fuel and inertia to land softly on the pad.",
+      "controls": "Left / Right: thrust   Space / Up: lift"
+    },
+    {
+      "name": "Mosslight Post",
+      "genre": "Woodland puzzle",
+      "description": "Push parcels onto stamps across 18 hand-crafted routes. Z to undo, H for hints.",
+      "controls": "Arrows move   Z: undo   H: hint",
+      "added": "0.2.0"
+    },
+    {
+      "name": "Orbit Warden",
+      "genre": "Space shooter",
+      "description": "Nine sectors, three bosses, assisted aim and upgrade choices every sector.",
+      "controls": "Arrows fly, Space pulse when charged",
+      "added": "0.2.0"
+    },
+    {
+      "name": "Orchard Coil",
+      "genre": "Grid",
+      "description": "Grow a snake through twelve fruit without crossing its tail.",
+      "controls": "Arrow keys: turn"
+    },
+    {
+      "name": "Pair Garden",
+      "genre": "Memory",
+      "description": "Uncover eight matching pairs at your own pace.",
+      "controls": "Arrows: select card   Space: reveal"
+    },
+    {
+      "name": "Paper Trail",
+      "genre": "Maze",
+      "description": "Find three keys and follow the corridors to the exit.",
+      "controls": "Arrows: walk"
+    },
+    {
+      "name": "Pocket Billiards",
+      "genre": "Physics",
+      "description": "Set the angle, charge a shot and pocket five balls.",
+      "controls": "Left / Right: aim   Hold and release Space: power"
+    },
+    {
+      "name": "Prism Break",
+      "genre": "Arcade",
+      "description": "Clear a wall of glass with a paddle and ball.",
+      "controls": "Left / Right: paddle   Space: launch"
+    },
+    {
+      "name": "Signal Steps",
+      "genre": "Rhythm",
+      "description": "Follow a fixed chart and hit the beat in four lanes.",
+      "controls": "Arrow keys: play the matching lane"
+    },
+    {
+      "name": "Switchyard",
+      "genre": "Puzzle",
+      "description": "Rotate elbow and straight tiles to connect the terminals.",
+      "controls": "Arrows: select tile   Space: rotate"
+    },
+    {
+      "name": "Tidekeeper",
+      "genre": "Simulation",
+      "description": "Hook five fish and manage line tension as you reel them in.",
+      "controls": "Up / Down: depth   Space: hook   Hold Up: reel"
+    },
+    {
+      "name": "Vesper Run",
+      "genre": "Sunset time trial",
+      "description": "Three courses. Steer, boost, collect energy and skim traffic for close-pass bonuses.",
+      "controls": "Arrows steer, Space boost, S brake",
+      "added": "0.2.0"
+    }
+  ]
+}

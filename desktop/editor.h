@@ -38,6 +38,14 @@ class Editor : public QMainWindow {
     QListWidget* timeline = new QListWidget;
     QSlider* scrub = new QSlider(Qt::Horizontal);
     QByteArray layoutDefault;
+    QByteArray focusLayout;
+    QPlainTextEdit* workshopReport = new QPlainTextEdit;
+    QPlainTextEdit* watch = new QPlainTextEdit;
+    bool slow = false, previewMuted = false, recording = false;
+    QJsonArray recordingFrames;
+    void setupWorkshop();
+    void workshop(QString);
+    void report(QString, QString);
     void closeEvent(QCloseEvent*) override;
     void panel(QString, QWidget*, Qt::DockWidgetArea);
     void buildUi();

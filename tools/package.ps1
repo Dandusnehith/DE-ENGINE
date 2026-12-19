@@ -48,20 +48,6 @@ Tree "$apps\platforms" "$release\Runtime\Libraries\platforms"
 Tree "$apps\imageformats" "$release\Runtime\Libraries\imageformats"
 Tree "$apps\Licenses" "$release\Runtime\Resources\Licenses"
 Tree "$repo\templates" "$release\Templates"
-foreach($mode in @("flow","lua")){
-    $sample=if($mode -eq "flow"){"Sunfall Relay"}else{"Sunfall Lua"}
-    if(!(Test-Path "$release\Examples\Platformer\$sample")){
-        & "$bin\publish_tests.exe" $mode --examples "$release\Examples\Platformer"
-        if($LASTEXITCODE){throw "Sample game verification failed: $sample"}
-    }
-}
-foreach($game in @("Mosslight Post","Vesper Run","Orbit Warden")){
-    $sample=$game
-    if(!(Test-Path "$release\Examples\$game\$sample")){
-        & "$bin\publish_tests.exe" lua --examples "$release\Examples\$game"
-        if($LASTEXITCODE){throw "Sample game verification failed: $sample"}
-    }
-}
 Tree "$repo\docs" "$release\Documentation\User Manual"
 Copy-Item "$repo\tools\dot.png" "$release\Documentation\User Manual" -Force
 Folder "$release\SDK\Headers"

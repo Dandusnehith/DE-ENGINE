@@ -1,0 +1,9 @@
+Workshop template license
+Copyright (c) 2026 Dandusnehith / DS_DEX_DEV Studios
+
+You may use, modify and distribute this template's source, art and audio in
+free or commercial games made with DE ENGINE. Keep this notice and credit
+Dandusnehith / DS_DEX_DEV Studios in your game documentation or credits.
+The original studio and engine names do not imply endorsement of your game.
+Assets may not be sold or redistributed as an unrelated asset pack.
+The template is provided as-is, without warranties.

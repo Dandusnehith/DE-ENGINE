@@ -40,6 +40,8 @@ void Editor::closeEvent(QCloseEvent* ev) {
     prefs.setValue("geometry", saveGeometry());
     prefs.setValue("workspace", workspace);
     prefs.setValue("layout/" + workspace, saveState());
+    if (world)
+        stop();
     ev->accept();
 }
 void Editor::play() {
@@ -59,12 +61,15 @@ void Editor::play() {
             store(path, graphs[key]->graph.json());
     }
     world = std::make_unique<World>(project, true, overrides);
+    world->previewMute = previewMuted;
     audio.stop();
     paused = animation = false;
     accumulator = 0;
     canvas->game = world.get();
     canvas->keys.clear();
     canvas->click.reset();
+    recording = commands.contains("Record input") && commands["Record input"]->isChecked();
+    recordingFrames = QJsonArray();
     tabs->setCurrentIndex(0);
     tabs->setTabText(0, "Game");
     tileTools->hide();
@@ -96,6 +101,21 @@ void Editor::pause() {
     }
 }
 void Editor::stop() {
+    if (recording && !recordingFrames.isEmpty()) {
+        auto dir = project.path("Builds");
+        require(QDir().mkpath(dir), "Cannot create Builds directory");
+        auto file = dir + "/Recorded input.json";
+        QJsonObject doc;
+        doc["format"] = 1;
+        doc["project"] = project.name;
+        doc["frames"] = recordingFrames;
+        QFile out(file);
+        require(out.open(QIODevice::WriteOnly), "Cannot write " + file);
+        auto json = QJsonDocument(doc).toJson();
+        require(out.write(json) == json.size(), "Cannot serialize input");
+        logLine("Input saved to " + file);
+    }
+    recording = false;
     clock.stop();
     canvas->game = nullptr;
     world.reset();
@@ -117,7 +137,18 @@ void Editor::stop() {
 void Editor::step() {
     if (!world)
         return;
-    world->step(canvas->keys, std::exchange(canvas->click, {}));
+    auto click = std::exchange(canvas->click, {});
+    world->step(canvas->keys, click);
+    if (recording) {
+        QJsonObject frame;
+        QJsonArray keys;
+        for (const auto& key : canvas->keys)
+            keys.append(key);
+        frame["keys"] = keys;
+        if (click.has_value())
+            frame["click"] = QJsonObject{{"x", click->x()}, {"y", click->y()}};
+        recordingFrames.append(frame);
+    }
     for (auto& line : world->messages)
         logLine(line);
     world->messages.clear();
@@ -161,6 +192,15 @@ void Editor::step() {
             }
         }
         inspect->setPlainText(state.join('\n'));
+        QStringList globals{"SCORE   " + QString::number(world->score),
+                            "HEALTH  " + QString::number(world->data.health)};
+        for (auto it = world->data.values.begin(); it != world->data.values.end(); ++it)
+            globals << it.key() + " = " + QString::number(it.value());
+        for (auto it = world->data.items.begin(); it != world->data.items.end(); ++it)
+            globals << "item/" + it.key() + " = " + QString::number(it.value());
+        for (auto it = world->data.quests.begin(); it != world->data.quests.end(); ++it)
+            globals << "quest/" + it.key() + " = " + QString::number(it.value());
+        watch->setPlainText(globals.join('\n'));
     }
     canvas->update();
     if (world->breakpoint && !paused) {
@@ -184,7 +224,7 @@ void Editor::tick() {
         return;
     }
     try {
-        accumulator += dt;
+        accumulator += dt * (slow ? .25 : 1);
         while (!paused && accumulator >= Frame::dt) {
             step();
             accumulator -= Frame::dt;

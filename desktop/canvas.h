@@ -31,6 +31,7 @@ class Canvas : public QWidget {
     std::function<void()> changed, checkpoint, selectedChanged;
     std::function<void(QString)> status;
     bool grid = false, snap = false, debug = false, painting = false;
+    bool guides = false, rulers = false;
     int step = 16, tool = 0, layer = 0, draws = 0;
     QString brush;
     bool solid = false;
@@ -45,5 +46,7 @@ class Canvas : public QWidget {
         pan = {};
         update();
     }
+    void frameSelection();
+    QImage capture();
 };
 } // namespace studio

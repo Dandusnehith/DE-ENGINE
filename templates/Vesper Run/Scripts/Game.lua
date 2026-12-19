@@ -248,5 +248,16 @@ function OnUpdate(self)
         self.score=floor(distance)
         Flow.set("lateral",car)
         Flow.set("curve",corner)
+        Flow.set("speed",speed)
+        Flow.set("charge",charge)
+        local nearest=nil
+        for _,o in ipairs(traffic) do
+            if not o.passed and (not nearest or o.z<nearest.z) then nearest=o end
+        end
+        Flow.set("trafficX",nearest and nearest.x or 0)
+        Flow.set("trafficDistance",nearest and nearest.z-distance or 1000)
+        Flow.set("trafficCell",nearest and nearest.cell and 1 or 0)
     end
+    Flow.set("stage",page=="title" and 0 or page=="race" and 1 or page=="finish" and 2 or page=="out" and 3 or 4)
+    Flow.set("track",track)
 end

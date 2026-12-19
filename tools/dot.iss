@@ -2,7 +2,7 @@
 [Setup]
 AppId={{2E50F72A-905C-459E-8170-7F2D596AC460}
 AppName={#App}
-AppVersion=0.2.0
+AppVersion=0.3.0
 AppPublisher=DS_DEX_DEV Studios
 AppCopyright=Dandusnehith / DS_DEX_DEV Studios
 DefaultDirName={localappdata}\Programs\DOT ENGINE

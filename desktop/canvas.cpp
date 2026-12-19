@@ -1,5 +1,26 @@
 #include "canvas.h"
 namespace studio {
+QImage Canvas::capture() {
+    auto& p = game ? game->project : project;
+    QImage image(p.scene.width, p.scene.height, QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    paint(painter, p, images, game, false, preview);
+    return image;
+}
+void Canvas::frameSelection() {
+    QRectF bounds;
+    for (int i : selected)
+        bounds = bounds.united(project.scene.entities.at(i).bounds());
+    if (bounds.isEmpty() || game)
+        return;
+    fit();
+    double base = scale();
+    zoom = qBound(.15, qMin((width()-100.) / bounds.width(),
+                            (height()-100.) / bounds.height()) / base, 20.);
+    pan = QPointF(width()/2., height()/2.) - offset() - bounds.center()*scale();
+    update();
+}
 double Canvas::scale() const {
     auto& s = project.scene;
     double border = game ? 0 : 48;
@@ -31,6 +52,26 @@ void Canvas::paintEvent(QPaintEvent*) {
         return;
     }
     p.restore();
+    if (guides) {
+        p.setPen(QPen(QColor("#e2bb73"), 0, Qt::DashLine));
+        p.drawRect(scene.adjusted(s.width*.05, s.height*.05, -s.width*.05, -s.height*.05));
+        p.drawRect(scene.adjusted(s.width*.1, s.height*.1, -s.width*.1, -s.height*.1));
+    }
+    if (rulers && !game) {
+        QFont font("Consolas");
+        font.setPixelSize(qMax(8, int(10/z)));
+        p.setFont(font);
+        p.setPen(QColor("#95a5b1"));
+        int increment = 50;
+        while (increment*z < 55)
+            increment *= 2;
+        for (int x = 0; x <= s.width; x += increment) {
+            p.drawLine(QPointF(x, -5/z), QPointF(x, -11/z));
+            p.drawText(QPointF(x+3/z, -6/z), QString::number(x));
+        }
+        for (int y = 0; y <= s.height; y += increment)
+            p.drawText(QPointF(-34/z, y), QString::number(y));
+    }
     if (game)
         return;
     if (grid || painting) {

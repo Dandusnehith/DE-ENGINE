@@ -62,9 +62,9 @@ inline QPushButton* button(QString text, ushort code = 0, bool primary = false) 
 inline void theme(bool light = false) {
     qApp->setStyle("Fusion");
     QPalette p;
-    auto bg = light ? "#edf1f4" : "#202329", fg = light ? "#222934" : "#dde2e9",
-         base = light ? "#fafbfc" : "#171a20", line = light ? "#ccd3da" : "#333840",
-         muted = light ? "#576471" : "#929fad", surface = light ? "#e0e6eb" : "#292d35",
+    auto bg = light ? "#edf1f4" : "#1b2025", fg = light ? "#222934" : "#e1e7eb",
+         base = light ? "#fafbfc" : "#14181c", line = light ? "#ccd3da" : "#333c43",
+         muted = light ? "#576471" : "#a1afb9", surface = light ? "#e0e6eb" : "#252d33",
          accent = light ? "#08765f" : "#65dfbc", sel = light ? "#b9e9dd" : "#20483f";
     p.setColor(QPalette::Window, QColor(bg));
     p.setColor(QPalette::WindowText, QColor(fg));
@@ -100,7 +100,7 @@ QPushButton#primary:hover {background:#98eed5}
 QPushButton#rail {text-align:left;border:0;padding:11px;}
 QPushButton#rail:!checked:!hover {background:transparent}
 QDockWidget {font-weight:600;color:%2}
-QDockWidget::title {background:%6;padding:7px 10px;border-bottom:1px solid %4}
+QDockWidget::title {background:%1;padding:9px 10px;border-bottom:1px solid %4}
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit {border:1px solid %4;border-radius:3px;padding:4px 6px;background:%3;selection-background-color:%8}
 QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QDoubleSpinBox:focus,QPlainTextEdit:focus {border-color:%7}
 QListView,QTreeView,QTableView,QScrollArea {outline:none;border:0;background:%1}

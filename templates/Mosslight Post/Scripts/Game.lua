@@ -212,4 +212,7 @@ function OnUpdate(self)
         end
     end
     self.score=Game.get("cleared")
+    Flow.set("stage",page=="title" and 0 or page=="play" and 1 or page=="won" and 2 or 4)
+    Flow.set("level",level)
+    Flow.set("steps",history and #history or 0)
 end

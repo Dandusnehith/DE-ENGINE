@@ -1,40 +1,85 @@
-# DE ENGINE 0.1.0 · Windows x64
+# DE ENGINE 0.3.0 · Windows x64
 
-This first release includes two native applications: **DOT ENGINE HUB** for projects and **DOT ENGINE EDITOR** for authoring. Both the Editor preview and the standalone game player use the same C++ simulation.
+This release adds 20 more editable game templates and 30 editor workflows,
+a redesigned Hub template browser, canvas guides and capture, preview mute
+and slow-motion inspection, plus project validation and statistics tools.
 
 ### Start here
 
-1. Download **DE-ENGINE-Windows-x64-v0.1.0.zip** from Assets. Use **Extract All** and keep the directory intact.
-2. Launch `DOT ENGINE HUB.exe`. Create a Platformer project with Visual Flow or Lua in a separate writable folder.
-3. Press **F5**, move with **A/D**, jump with **Space**, and collect the four cells. **Shift+F5** stops preview. **Ctrl+B** exports a game folder.
+1. Download **DE-ENGINE-Windows-x64-v0.3.0.zip** from Assets. Use **Extract All** and keep the directory intact.
+2. Launch `DOT ENGINE HUB.exe`. Choose **Game templates** from the sidebar.
+3. Select any template from the searchable library. Save outside the app folder.
+4. Press **F5** to play. Each game has its own controls listed in its README.
+5. Press **Ctrl+B** to export a standalone game folder. Distribute the whole folder.
 
-**Requirements:** Windows 11 x64. The exported player requires an OpenGL 3.3 Core driver. No compiler or separate Qt installation is required.
+For per-user Start Menu shortcuts and `.dotproj` associations, use
+`DE-ENGINE-Setup-x64-v0.3.0.exe` instead.
 
-For Start Menu shortcuts and optional `.dotproj` associations, use `DE-ENGINE-Setup-x64-v0.1.0.exe` instead. Setup installs for the current Windows user. Re-running it restores missing program files.
+### The template library
+
+The Hub now lists 23 playable templates: the original Sunfall Relay platformer
+(Visual Flow and Lua), the Mosslight Post, Vesper Run and Orbit Warden showcase
+games, and 20 additional workshop games:
+
+* **Prism Break** — paddle and multi-hit bricks.
+* **Copper Rally** — two-paddle rally against a measured opponent.
+* **Orchard Coil** — snake and fruit on a grid.
+* **Driftwell** — falling shapes, rotation and line clearing.
+* **Moon Lander** — inertial thrust and a soft landing on the pad.
+* **Signal Steps** — directional rhythm chart.
+* **Tidekeeper** — fishing with depth and line tension.
+* **Ember Watch** — lane defense with towers and upgrades.
+* **Switchyard** — rotate tiles to connect terminals.
+* **Paper Trail** — maze navigation with three keys.
+* **Constellation** — repeat a growing sequence.
+* **Pair Garden** — reveal and match hidden pairs.
+* **Lantern Leap** — jumping runner with timed hurdles.
+* **Meteor Loom** — orbiting asteroid field and fuel management.
+* **Pocket Billiards** — aim, charge and pocket balls.
+* **Clockwork Pinball** — launch, bumpers and flippers.
+* **Harbor Stack** — drop slabs and keep the overlap.
+* **Chalk Courier** — plan a route through ten stops.
+* **Glassworks** — sliding numbered tiles.
+* **Foundry Shift** — route cargo into matching bins.
+
+Each template is a complete, editable project with original geometric cover
+art, shared studio audio, a commented Lua script and README plus
+TEMPLATE-LICENSE notes. Templates are opened from the Hub library or
+`templates/catalog.json`.
+
+### Thirty editor workflows
+
+Copy/paste objects, align, distribute, numbered rename, lock/unlock,
+selection by tag/sprite/component and inversion, bring to front/send to
+back, mirror, quarter turn, snap to grid, apply appearance, duplicate grid,
+reset appearance, frame selection, safe-area guides, scene rulers, PNG
+capture, validation, asset usage, project statistics, asset grid mode,
+scene snapshots, quarter-speed slow motion, shared gameplay values,
+mute preview, input recording, and focus mode.
+
+### New Lua APIs
+
+The 0.2.0 APIs remain: Draw.box/oval/image/text/strip,
+Input.is_pressed/tapped, Game.sound/mute/exists.
 
 ### In this build
 
-- Dockable scene editor, Inspector, linked prefabs and variants, tile brush, layered pixel editing and sprite-sheet preview.
-- 84 Visual Flow operations with typed connections, validation and tick breakpoints, plus Lua 5.4 with per-entity state.
-- Fixed-step Box2D simulation, WAV playback, particle emitters, a score HUD and versioned gameplay saves.
-- Windows x64 Release export with a standalone SDL3 player, runtime dependencies and a build report.
+* Engine version 0.3.0; project manifests accept engine "0.3".
+* Searchable Hub template dialog with genre, search and favorite filters.
+* Workshop menu with selection tools, appearance tools, view tools,
+  diagnostics, snapshots and playback controls.
+* Canvas safe-area guides, scene-coordinate rulers and frame selection.
+* Preview mute and slow-motion playback controls that do not change game
+  settings.
+* Per-template CTest: each project opens, compiles its Lua chunk,
+  simulates five ticks and renders the scene.
+* Packaging no longer mislabels the showcase games as the platformer sample.
 
 ### Verification
 
-All nine automated tests passed in a clean Release build. The extracted ZIP was tested in a separate folder with spaces and a Windows-only PATH. The Hub opened the Editor; the authoring harness created and saved gameplay using each scripting system. Both exported games completed a 110-frame replay with contact, jump and pickup checks. These tests ran on a Windows 11 development machine, not a clean OS image.
-
-### Scope and limitations
-
-The current workflow targets one main scene, horizontal sprite sheets, box and circle colliders, WAV audio and Windows Release builds. The renderer composites 2D artwork on the CPU and presents the game with OpenGL. Visual Flow supports acyclic graphs, not unrestricted loops. Compiled custom nodes require rebuilding the Editor and player. The binaries are unsigned. Back up projects before editing.
-
-### File integrity
-
-Windows ZIP · **18,576,553 bytes** · SHA-256:
-`fb4558f45bbd84104076cb1d393379e6a5735e32cf880ad0b1bb25982a7932f3`
-
-Windows installer · SHA-256:
-`3b450e0bf3a44032d95dfa4bb6576206b9b88589433e458fca7c4b653c8341cc`
-
-`RELEASE-MANIFEST.md` lists each distributed file and checksum. `qtbase-6.12.1-source.tar.gz` is the separate Qt source archive for licensing and rebuilds, not a runtime dependency.
-
-Created by Dandusnehith · DS_DEX_DEV Studios
+Fresh Release build, GCC 15.1 x64, C++20, `-O3 -DNDEBUG`. CTest 32/32
+passed: project I/O, platformer simulation in both scripting modes,
+standalone exports in both modes, workspace UI automation, gameplay saves,
+authoring workflows for Flow and Lua, and one load/simulate/render test per
+template (23 templates). Steamworks integration and clean-machine
+validation remain open.

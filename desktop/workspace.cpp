@@ -7,6 +7,7 @@ Editor::Editor(Project p) : project(std::move(p)), canvas(new Canvas(project)) {
     project.index();
     buildUi();
     setupCommands();
+    setupWorkshop();
     canvas->checkpoint = [this] { checkpoint(); };
     canvas->changed = [this] { refresh(); };
     canvas->selectedChanged = [this] { selection(); };
@@ -400,7 +401,7 @@ void Editor::setupCommands() {
     action("Help", "User manual", "F1", 0xe8f1, manual);
     action("Help", "About DOT ENGINE", "", 0, [this] {
         QMessageBox::about(this, "DOT ENGINE",
-                           "DOT ENGINE 0.2.0   /   Windows x64\nDandusnehith   ·   DS_DEX_DEV Studios\nQt "
+                           "DOT ENGINE 0.3.0   /   Windows x64\nDandusnehith   ·   DS_DEX_DEV Studios\nQt "
                            "6.12.1   ·   SDL 3.2.28   ·   Box2D 2.4.1   ·   Lua 5.4.8");
     });
     for (auto view : {static_cast<QWidget*>(tree), static_cast<QWidget*>(files)}) {

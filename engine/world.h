@@ -62,6 +62,7 @@ class World : public b2ContactListener {
     QList<QPointF> contacts;
     double score = 0, seconds = 0, physicsMs = 0, tickMs = 0;
     bool breakpoint = false;
+    bool previewMute = false;
     int ticks = 0;
     explicit World(Project p, bool audio = true, const QMap<QString, QString>& overrides = {});
     void step(const QSet<QString>& keys, std::optional<QPointF> click = {});

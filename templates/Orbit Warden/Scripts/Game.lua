@@ -324,6 +324,11 @@ function OnUpdate(self)
         self.score=points
         Flow.set("sector",wave)
         Flow.set("hull",hull)
+        Flow.set("x",x) Flow.set("y",y) Flow.set("charge",charge) Flow.set("choice",choice or 1)
+        local target=nil
+        for _,e in ipairs(enemies) do if not target or e.y>target.y then target=e end end
+        Flow.set("targetX",target and target.x or 480)
+        Flow.set("targetY",target and target.y or 0)
         if page~="battle" then
             box("#bd090a21",0,0,960,540)
             box(ink,176,128,608,286,20)
@@ -346,4 +351,5 @@ function OnUpdate(self)
             end
         end
     end
+    Flow.set("stage",page=="title" and 0 or page=="battle" and 1 or page=="victory" and 2 or page=="lost" and 3 or page=="upgrade" and 5 or 4)
 end

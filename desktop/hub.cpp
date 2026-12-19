@@ -7,34 +7,95 @@ class Hub : public QMainWindow {
     QLineEdit* search = new QLineEdit;
     QWidget* empty = new QWidget;
     QString editor = home() + "/DOT ENGINE EDITOR.exe";
-    const QStringList games{"Mosslight Post", "Vesper Run", "Orbit Warden"};
-    const QStringList genres{"Woodland puzzle", "Arcade racing", "Space survival"};
-    const QStringList summaries{"Push the parcels onto stamps. Arrows to move, Z to undo.",
+    QStringList games{"Mosslight Post", "Vesper Run", "Orbit Warden"};
+    QStringList genres{"Woodland puzzle", "Arcade racing", "Space survival"};
+    QStringList summaries{"Push the parcels onto stamps. Arrows to move, Z to undo.",
                                 "Steer with arrows. Collect energy and hold Space to boost.",
                                 "Dodge the swarm with arrows. Space releases a pulse."};
     void gallery() {
         QDialog dialog(this);
         dialog.setWindowTitle("Game templates");
+        dialog.resize(1030, 700);
         auto layout = new QVBoxLayout(&dialog);
-        layout->setContentsMargins(24, 24, 24, 24);
-        layout->setSpacing(15);
-        layout->addWidget(label("Playable projects", "font-size:24px;font-weight:650"));
-        layout->addWidget(label("Start with an editable copy. Press F5 in the Editor to play."));
-        auto cards = new QHBoxLayout;
-        layout->addLayout(cards);
-        for (int i = 0; i < games.size(); ++i) {
-            auto column = new QVBoxLayout;
-            auto img = new QLabel;
-            img->setPixmap(QPixmap(resources() + "/Templates/" + games[i] + "/Assets/cover.png")
-                               .scaledToWidth(244, Qt::SmoothTransformation));
-            column->addWidget(img);
-            column->addWidget(label(games[i], "font-size:18px;font-weight:600"));
-            column->addWidget(label(genres[i] + "   /   Lua"));
-            auto use = button("Create project", 0xe710, true);
-            column->addWidget(use);
-            cards->addLayout(column);
-            connect(use, &QPushButton::clicked, &dialog, [&, i] { dialog.done(i + 4); });
-        }
+        layout->setContentsMargins(28, 24, 28, 24);
+        layout->setSpacing(16);
+        auto heading = new QHBoxLayout;
+        heading->addWidget(label("Project library", "font-size:28px;font-weight:600"), 1);
+        heading->addWidget(label(QString::number(games.size())+" playable projects  /  LOCAL", "color:#94a6ad;font-size:12px"));
+        layout->addLayout(heading);
+        layout->addWidget(label("Explore a mechanic. Open a copy. Make it yours.", "color:#acb7be;font-size:15px"));
+        auto searchRow = new QHBoxLayout;
+        auto query = new QLineEdit;
+        query->setObjectName("templateSearch");
+        query->setPlaceholderText("Search titles, genres or controls");
+        query->setClearButtonEnabled(true);
+        auto category = new QComboBox;
+        category->addItem("All genres");
+        auto categories = genres;
+        categories.removeDuplicates(); categories.sort();
+        category->addItems(categories);
+        auto onlyFavorites = new QCheckBox("Favorites");
+        searchRow->addWidget(query, 1); searchRow->addWidget(category); searchRow->addWidget(onlyFavorites);
+        layout->addLayout(searchRow);
+        auto body = new QHBoxLayout;
+        layout->addLayout(body, 1);
+        auto list = new QListWidget;
+        list->setObjectName("templateList");
+        list->setIconSize({138, 78});
+        list->setSpacing(4);
+        body->addWidget(list, 1);
+        auto details = new QVBoxLayout;
+        body->addLayout(details, 1);
+        auto image = new QLabel;
+        image->setMinimumSize(360, 204);
+        image->setAlignment(Qt::AlignCenter);
+        auto title = label("", "font-size:27px;font-weight:600");
+        auto genre = label("", "color:#68d6b7;font-size:13px");
+        auto description = label("");
+        description->setWordWrap(true);
+        auto favorite = button("Favorite", 0xe734);
+        auto open = button("Create editable copy", 0xe710, true);
+        details->addWidget(image); details->addWidget(genre); details->addWidget(title);
+        details->addWidget(description); details->addStretch(); details->addWidget(favorite); details->addWidget(open);
+        QStringList favorites = prefs.value("favoriteTemplates").toStringList();
+        auto selected = [&] { return list->currentItem() ? list->currentItem()->data(Qt::UserRole).toInt() : -1; };
+        auto populate = [&] {
+            list->clear();
+            for (int i = 0; i < games.size(); ++i) {
+                if (category->currentIndex() && genres[i] != category->currentText()) continue;
+                if (onlyFavorites->isChecked() && !favorites.contains(games[i])) continue;
+                if (!(games[i]+" "+genres[i]+" "+summaries[i]).contains(query->text(), Qt::CaseInsensitive)) continue;
+                auto cover = resources()+"/Templates/"+games[i]+"/Assets/cover.png";
+                auto item = new QListWidgetItem(QIcon(cover), games[i]+"\n"+genres[i], list);
+                item->setData(Qt::UserRole, i);
+                item->setSizeHint({400, 92});
+            }
+            list->setCurrentRow(0);
+        };
+        connect(list, &QListWidget::currentRowChanged, &dialog, [&] {
+            int i = selected();
+            open->setEnabled(i>=0); favorite->setEnabled(i>=0);
+            if (i<0) { title->setText("No matching projects"); image->clear(); description->clear(); genre->clear(); return; }
+            image->setPixmap(QPixmap(resources()+"/Templates/"+games[i]+"/Assets/cover.png")
+                                 .scaled(430,242,Qt::KeepAspectRatio,Qt::SmoothTransformation));
+            title->setText(games[i]); genre->setText(genres[i]+"  ·  LUA / 960 × 540");
+            description->setText(summaries[i]+"\n\nFull source, original artwork and audio.\nPress F5 to play, Ctrl+B to export.");
+            favorite->setText(favorites.contains(games[i]) ? "Remove favorite" : "Add to favorites");
+        });
+        connect(query,&QLineEdit::textChanged,&dialog,populate);
+        connect(category,&QComboBox::currentIndexChanged,&dialog,populate);
+        connect(onlyFavorites,&QCheckBox::toggled,&dialog,populate);
+        connect(favorite,&QPushButton::clicked,&dialog,[&] {
+            if (selected()<0) return;
+            auto name = games[selected()];
+            if (favorites.contains(name)) favorites.removeAll(name); else favorites << name;
+            prefs.setValue("favoriteTemplates",favorites);
+            favorite->setText(favorites.contains(name) ? "Remove favorite" : "Add to favorites");
+            if (onlyFavorites->isChecked()) populate();
+        });
+        connect(open,&QPushButton::clicked,&dialog,[&] { if(selected()>=0) dialog.done(selected()+4); });
+        connect(list,&QListWidget::itemDoubleClicked,&dialog,[&] { if(selected()>=0) dialog.done(selected()+4); });
+        populate();
         auto basic = button("Sunfall Relay or empty scene", 0xe8f1);
         layout->addWidget(basic);
         connect(basic, &QPushButton::clicked, &dialog, [&] { dialog.done(1); });
@@ -233,6 +294,18 @@ class Hub : public QMainWindow {
 
   public:
     Hub() {
+        auto catalog = resources()+"/Templates/catalog.json";
+        if (QFileInfo::exists(catalog)) {
+            auto entries = document(catalog)["projects"].toArray();
+            for (auto entry : entries) {
+                auto data = entry.toObject();
+                auto name = data["name"].toString();
+                if (name.isEmpty() || games.contains(name)) continue;
+                games << safeName(name);
+                genres << data["genre"].toString();
+                summaries << data["description"].toString();
+            }
+        }
         resize(1050, 666);
         setMinimumSize(840, 540);
         setWindowTitle("DOT ENGINE HUB");
@@ -276,12 +349,12 @@ class Hub : public QMainWindow {
             for (auto& f : {"DOT ENGINE EDITOR.exe", "SDL3.dll",
                             "Resources/Templates/Platformer/Settings/assets.json", "Player/Player.exe"})
                 info << QString(QFileInfo::exists(home() + "/" + f) ? "Installed   " : "Missing   ") + f;
-            QMessageBox::information(this, "DOT ENGINE   /   0.2.0",
+            QMessageBox::information(this, "DOT ENGINE   /   0.3.0",
                                      home() + "\n\n" + info.join('\n') +
                                          "\n\nDandusnehith   ·   DS_DEX_DEV Studios");
         });
         rail->addSpacing(10);
-        rail->addWidget(label("    HUB   /   0.2.0    •    x64", "color:#8593a6;font-size:12px"));
+        rail->addWidget(label("    WORKSHOP   /   0.3.0", "color:#8593a6;font-size:12px"));
         auto body = new QVBoxLayout;
         shell->addLayout(body, 1);
         body->setContentsMargins(30, 32, 30, 24);
