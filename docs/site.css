@@ -84,4 +84,29 @@ footer{color:#aab2bb;justify-content:space-between;padding-block:32px;font-size:
  .download .wrap,footer{align-items:flex-start;flex-direction:column}
  footer .links a{font-size:13px}
 }
+.games{padding-block:90px 100px}
+.games .eyebrow{margin-bottom:18px}
+.games .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:44px}
+.games .cards article{border:1px solid #424951;border-radius:10px;overflow:hidden;background:#14181d;transition:transform .18s,border-color .18s}
+.games .cards article:hover{transform:translateY(-4px);border-color:#4a5562}
+.games .cards img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.games .cards h3{margin:18px 20px 4px;font-size:22px}
+.games .genre{margin:0 20px 14px;font-size:13px;color:var(--mint);text-transform:uppercase;letter-spacing:.1em}
+.games .cards p{margin:0 20px 16px;color:var(--soft);max-width:none}
+.games .cards .textlink{margin:0 20px 20px;font-size:14px;font-weight:550}
+.games .cards .textlink span{font-size:16px}
+
+.guide .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin:32px 0}
+.guide .cards article{padding:22px;border:1px solid #424951;border-radius:8px;background:#14181d}
+.guide .cards h3{margin:0 0 10px;font-size:20px}
+.guide .cards kbd{background:#20262c;padding:2px 6px;border-radius:4px;font-family:inherit;font-size:.9em}
+.guide .cards p{margin:0;color:var(--soft);font-size:15px}
+
+@media(max-width:1000px){
+ .games .cards,.guide .cards{gap:28px}
+}
+@media(max-width:720px){
+ .games .cards,.guide .cards{grid-template-columns:1fr;margin-block:30px}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

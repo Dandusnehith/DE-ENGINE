@@ -55,6 +55,13 @@ foreach($mode in @("flow","lua")){
         if($LASTEXITCODE){throw "Sample game verification failed: $sample"}
     }
 }
+foreach($game in @("Mosslight Post","Vesper Run","Orbit Warden")){
+    $sample=$game
+    if(!(Test-Path "$release\Examples\$game\$sample")){
+        & "$bin\publish_tests.exe" lua --examples "$release\Examples\$game"
+        if($LASTEXITCODE){throw "Sample game verification failed: $sample"}
+    }
+}
 Tree "$repo\docs" "$release\Documentation\User Manual"
 Copy-Item "$repo\tools\dot.png" "$release\Documentation\User Manual" -Force
 Folder "$release\SDK\Headers"

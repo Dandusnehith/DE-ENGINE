@@ -3,47 +3,60 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting started · DE ENGINE documentation</title>
-  <meta name="description" content="Install DE ENGINE, make a platformer, export a Windows game, or build the C++ applications from source.">
+  <meta name="description" content="Install DE ENGINE, play three complete game templates, make your own, export a Windows game, or build from source.">
   <link rel="icon" href="dot.png"><link rel="stylesheet" href="site.css">
 </head>
 <body>
   <header><nav class="wrap" aria-label="Main">
     <a class="wordmark" href="./"><img src="dot.png" width="38" height="38" alt="">DE ENGINE</a>
-    <div class="links"><a href="./#workflow">Workflow</a><a href="Manual.html">Manual</a><a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub ↗</a></div>
+    <div class="links"><a href="./#workflow">Workflow</a><a href="./#games">Games</a><a href="Manual.html">Manual</a><a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub ↗</a></div>
     <a class="nav-download" href="./#download">Download ↓</a>
   </nav></header>
   <main class="wrap guide">
-    <div class="eyebrow">Developer guide &nbsp;/&nbsp; v0.1.0</div>
-    <h1>Start with Sunfall Relay</h1>
-    <p>The example is a short platformer with four energy cells. Use it to compare two implementations of the same controls: a typed graph and a Lua script.</p>
+    <div class="eyebrow">Developer guide &nbsp;/&nbsp; v0.2.0</div>
+    <h1>Start with a game template</h1>
+    <p>DE ENGINE 0.2.0 includes three complete, editable games. Open the Hub, choose <strong>Game templates</strong>, and pick one.</p>
+    <div class="cards">
+      <article><h3>Mosslight Post</h3><p>18 woodland delivery routes. Arrows move, <kbd>Z</kbd> undo, <kbd>H</kbd> hint.</p></article>
+      <article><h3>Vesper Run</h3><p>Three sunset time trials. <kbd>← →</kbd> steer, <kbd>Space</kbd> boost, <kbd>↓</kbd> brake.</p></article>
+      <article><h3>Orbit Warden</h3><p>Nine space sectors, three bosses. Arrows fly, <kbd>Space</kbd> pulse when charged.</p></article>
+    </div>
     <h2>1. Install the Windows build</h2>
-    <p>Download the <a href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.1.0/DE-ENGINE-Windows-x64-v0.1.0.zip">Windows x64 ZIP</a> on Windows 11. Choose <strong>Extract All</strong> and run <code>DOT ENGINE HUB.exe</code> from the extracted DE ENGINE folder. Keep the DLLs, Player, Resources and plugin folders together. You don't need Qt, Visual Studio or Lua installed.</p>
+    <p>Download the <a href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.2.0/DE-ENGINE-Windows-x64-v0.2.0.zip">Windows x64 ZIP</a> on Windows 11. Choose <strong>Extract All</strong> and run <code>DOT ENGINE HUB.exe</code>. Keep the DLLs, Player, Resources and plugin folders together. No Qt, Visual Studio or Lua required.</p>
     <h2>2. Create and play</h2>
     <ol>
-      <li>Select New project and choose Platformer / DE Visual Flow or Platformer / Lua. Give it a name, choose the game window size and select a writable parent directory outside the installation.</li>
-      <li>Click Create and open. Press F5, then A/D or the arrow keys to move and Space to jump. Use F8 to inspect collisions. Shift+F5 stops the preview.</li>
-      <li>Double-click Runner.dotGraph or Runner.lua in Project files. Increase the movement speed from 170 to 210 and try the level again. Save with Ctrl+S.</li>
-      <li>Press Ctrl+B, choose a fresh directory, and build. Run the new EXE from that folder. Distribute the entire folder, including Data, libraries and notices.</li>
+      <li>In the Hub, click <strong>Game templates</strong> in the sidebar. Select Mosslight Post, Vesper Run or Orbit Warden.</li>
+      <li>Give it a name, choose a folder outside the installation, and click <strong>Create and open</strong>.</li>
+      <li>Press <kbd>F5</kbd> to play. Each game has its own controls listed above. <kbd>Shift+F5</kbd> stops the preview.</li>
+      <li>Open <code>Scripts/Game.lua</code> in the Editor. Change a level, a color, a speed or a rule. Save with <kbd>Ctrl+S</kbd> and press <kbd>F5</kbd> again.</li>
+      <li>Press <kbd>Ctrl+B</kbd>, choose a fresh directory, and build. Distribute the whole output folder.</li>
     </ol>
-    <p><a href="Manual.html">Read the field guide</a> for animation, tiles, prefabs, input, saves and the Lua API. See the <a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/docs/Nodes.md">node inventory</a> and <a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/docs/NativeNodes.md">native node guide</a> for graph development.</p>
-    <h2>Project files and configuration</h2>
-    <p>The <code>.dotproj</code> manifest records the project name, engine compatibility and window size. <code>Scenes/Main.dotScene</code> holds entities on a virtual canvas. <code>Settings/assets.json</code> maps asset IDs to files. Rename files through the Editor to preserve these links. Commit those files with Assets, Prefabs, Scripts and VisualScripts. Exclude Cache and Builds.</p>
-    <p>The Hub and Editor keep separate preferences in your Windows profile. Use Window → Reset layout to recover hidden panels. Hub → right-click a project → Back up to creates a separate project that you can open directly.</p>
+    <p>Also included: the original <strong>Sunfall Relay</strong> platformer in both <a href="https://github.com/Dandusnehith/DE-ENGINE/tree/main/templates/Platformer">Visual Flow</a> and <a href="https://github.com/Dandusnehith/DE-ENGINE/tree/main/templates/Platformer/Scripts">Lua</a>.</p>
+    <p><a href="Manual.html">Read the field guide</a> for tiles, prefabs, camera, particles, input, saves and the Lua API. See the <a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/docs/Nodes.md">node inventory</a> and <a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/docs/NativeNodes.md">native node guide</a>.</p>
+    <h2>New Lua APIs in 0.2.0</h2>
+    <ul>
+      <li><strong>Draw</strong> — <code>Draw.box</code>, <code>Draw.oval</code>, <code>Draw.image</code>, <code>Draw.text</code>, <code>Draw.strip</code> for immediate-mode rendering.</li>
+      <li><strong>Input</strong> — <code>Input.is_pressed(key)</code> and <code>Input.tapped(key)</code> for single-press detection.</li>
+      <li><strong>Game</strong> — <code>Game.sound(asset, gain, loop)</code>, <code>Game.mute(bool)</code>, <code>Game.exists(slot)</code> plus <code>save</code>/<code>load</code>/<code>get</code>/<code>set</code>.</li>
+    </ul>
+    <h2>Project files</h2>
+    <p>The <code>.dotproj</code> manifest records the project name, engine version and window size. <code>Scenes/Main.dotScene</code> holds entities. <code>Settings/assets.json</code> maps asset IDs to files. Rename files through the Editor to preserve links.</p>
+    <p>The Hub and Editor keep separate preferences in your Windows profile. Use <strong>Window → Reset layout</strong> to recover hidden panels. <strong>Hub → right-click a project → Back up</strong> creates a separate copy.</p>
     <h2>Build from source</h2>
-    <p>Install Git, CMake 3.28 or newer, Qt 6.12.1 for MinGW x64, MinGW 15.1 and Ninja. The tested kit is in <code>C:\Qt</code>. CMake fetches hash-checked SDL 3.2.28, Box2D 2.4.1 and Lua 5.4.8. SQLite is provided by Qt's QSQLite plugin.</p>
+    <p>Install Git, CMake 3.28+, Qt 6.12.1 MinGW x64, MinGW 15.1 and Ninja. CMake fetches SDL 3.2.28, Box2D 2.4.1 and Lua 5.4.8.</p>
     <pre><code>git clone https://github.com/Dandusnehith/DE-ENGINE.git
 cd DE-ENGINE
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1</code></pre>
-    <p>The script builds Release binaries and runs CTest. Find the applications in <code>%TEMP%\opencode\dot-build\bin</code>. See <a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/BUILD_INSTRUCTIONS.md">packaging instructions</a> for a custom build location, Inno Setup, Python and the distribution audit.</p>
+    <p>Binaries appear in <code>%TEMP%\opencode\dot-build\bin</code>. See <a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/BUILD_INSTRUCTIONS.md">packaging instructions</a>.</p>
     <h2>Troubleshooting</h2>
     <ul>
-      <li><strong>Missing DLL or Qt platform plugin:</strong> extract again into a new directory. Verify that <code>platforms/qwindows.dll</code> is present. Launch from the extracted folder, not inside the ZIP.</li>
-      <li><strong>Exported game cannot open:</strong> the player needs a driver supporting OpenGL 3.3 Core. Check that the Data directory is beside the game executable.</li>
-      <li><strong>Missing resource:</strong> restore its file at the relative path in Settings/assets.json. Use the Hub backup if the asset map has also changed.</li>
-      <li><strong>Script errors:</strong> open Window → Console and inspect the entity, event and file. A Flow breakpoint pauses after its tick; F6 resumes.</li>
+      <li><strong>Missing DLL or Qt platform plugin:</strong> extract to a new directory. Verify <code>platforms/qwindows.dll</code> is present. Launch from the folder, not inside the ZIP.</li>
+      <li><strong>Exported game won't start:</strong> needs an OpenGL 3.3 Core driver. Check the Data directory is beside the EXE.</li>
+      <li><strong>Missing resource:</strong> restore the file at the path in Settings/assets.json. Use Hub backup if needed.</li>
+      <li><strong>Script errors:</strong> open Window → Console. A Flow breakpoint pauses after its tick; <kbd>F6</kbd> resumes.</li>
     </ul>
-    <p>For a reproducible problem, <a href="https://github.com/Dandusnehith/DE-ENGINE/issues">open an issue</a> with the version, steps and relevant error text. Remove personal paths before sharing logs.</p>
+    <p>For a reproducible problem, <a href="https://github.com/Dandusnehith/DE-ENGINE/issues">open an issue</a> with version, steps and error text. Remove personal paths before sharing logs.</p>
   </main>
-  <footer class="wrap"><span>Dandusnehith &nbsp; / &nbsp; DS_DEX_DEV Studios</span><div class="links"><a href="./">Home</a><a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/LICENSES.md">Licenses</a><span>v0.1.0</span></div></footer>
+  <footer class="wrap"><span>Dandusnehith &nbsp; / &nbsp; DS_DEX_DEV Studios</span><div class="links"><a href="./">Home</a><a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/LICENSES.md">Licenses</a><span>v0.2.0</span></div></footer>
 </body>
 </html>
