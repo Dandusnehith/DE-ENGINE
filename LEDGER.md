@@ -36,3 +36,12 @@ jump, landing and a pixel difference on the rendered HUD. Source scene stayed
 unchanged. Additional assertions cover invalid data pins, Vector2 movement,
 Lua → Flow variable writes and runaway Lua interruption. Audio disabled in
 these tests. Templates and their art are original; tools/art.py regenerates art.
+
+## 3 / 5 / 11 — Hub binary and independent game packaging
+MinGW windres failed on a source path containing spaces. Isolated the icon
+object from include paths and rebuilt successfully. CTest 5/5: the two new
+tests staged clean x64 Release folders with spaces, moved the source project,
+reduced PATH to Windows directories, launched each EXE in its output directory,
+and verified a 110-frame input replay including GL readback, contact, jump,
+score and no audio error messages. Input injected at the runtime action layer.
+This is not a clean Windows VM test. Hub → Editor still pending here.
