@@ -1,0 +1,16 @@
+{"format":1,"width":640,"height":360,"entities":[
+ {"uid":"player","name":"Courier","tag":"Player","x":62,"y":257,"w":28,"h":30,"sprite":"courier","layer":5,"body":"Dynamic","shape":"Box","friction":0,"flow":"motion"},
+ {"uid":"stage","name":"Relay Valley","locked":true,"x":320,"y":180,"w":640,"h":360,"sprite":"sky","layer":-10},
+ {"uid":"floor","name":"Causeway","x":320,"y":332,"w":640,"h":56,"sprite":"floor","body":"Static","shape":"Box"},
+ {"uid":"a","name":"West gantry","x":235,"y":252,"w":96,"h":20,"sprite":"ledge","shape":"Box","body":"Static"},
+ {"uid":"b","name":"Relay tower","x":375,"y":192,"w":96,"h":20,"sprite":"ledge","shape":"Box","body":"Static"},
+ {"uid":"c","name":"East gantry","x":515,"y":252,"w":96,"h":20,"sprite":"ledge","shape":"Box","body":"Static"},
+ {"uid":"flux1","name":"Flux 01","x":134,"y":286,"w":20,"h":20,"sprite":"gem","frames":4,"fps":6,"flow":"pickup","sensor":true,"shape":"Circle","audio":"chime","burst":26,"color":"#ffe885"},
+ {"uid":"flux2","name":"Flux 02","x":235,"y":218,"w":20,"h":20,"sprite":"gem","frames":4,"fps":6,"flow":"pickup","sensor":true,"shape":"Circle","audio":"chime","burst":26,"color":"#ffe885"},
+ {"uid":"flux3","name":"Flux 03","x":375,"y":158,"w":20,"h":20,"sprite":"gem","frames":4,"fps":6,"flow":"pickup","sensor":true,"shape":"Circle","audio":"chime","burst":26,"color":"#ffe885"},
+ {"uid":"flux4","name":"Flux 04","x":515,"y":218,"w":20,"h":20,"sprite":"gem","frames":4,"fps":6,"flow":"pickup","sensor":true,"shape":"Circle","audio":"chime","burst":26,"color":"#ffe885"},
+ {"uid":"hud","name":"Flux counter","screen":true,"x":60,"y":23,"w":112,"h":28,"text":"FLUX   {score} / 4","font":15,"color":"#fff4d4"},
+ {"uid":"help","name":"Controls","screen":true,"x":502,"y":23,"w":262,"h":28,"text":"A  /  D    MOVE       SPACE    JUMP","font":13,"color":"#fff4d4"},
+ {"uid":"left","name":"West limit","visible":false,"x":-8,"y":180,"w":16,"h":360,"shape":"Box"},
+ {"uid":"right","name":"East limit","visible":false,"x":648,"y":180,"w":16,"h":360,"shape":"Box"}
+]}

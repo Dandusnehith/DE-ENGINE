@@ -28,3 +28,11 @@ Release build succeeded. `project_io` passed with real temporary files: creation
 in a path with spaces, scene round trip, rename by stable asset ID, PNG decode,
 SQLite index, path traversal rejection, duplicate creation protection. CMake
 initially included Box2D's demo targets; forced both upstream cache flags off.
+
+## 2b / 6–8 — shared simulation before UI
+Release CTest 3/3. Both Sunfall Relay variants ran fixed steps for gravity,
+contact normals, horizontal motion, sensor pickup, one score increment, particles,
+jump, landing and a pixel difference on the rendered HUD. Source scene stayed
+unchanged. Additional assertions cover invalid data pins, Vector2 movement,
+Lua → Flow variable writes and runaway Lua interruption. Audio disabled in
+these tests. Templates and their art are original; tools/art.py regenerates art.

@@ -1,0 +1,11 @@
+{"format":1,"nodes":[
+ {"op":"Update","x":0,"y":0,"next":1},
+ {"op":"Set velocity X","x":450,"y":0,"a":3,"next":4},
+ {"op":"Axis","x":0,"y":128,"param":"LEFT,RIGHT"},
+ {"op":"Multiply","x":222,"y":128,"a":2,"vb":170},
+ {"op":"Branch","x":676,"y":0,"a":7,"next":8},
+ {"op":"Pressed","param":"SPACE","x":227,"y":300},
+ {"op":"Grounded","x":227,"y":441},
+ {"op":"And","x":450,"y":300,"a":5,"b":6},
+ {"op":"Set velocity Y","x":900,"y":0,"va":-365}
+]}

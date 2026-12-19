@@ -1,0 +1,6 @@
+{"format":1,"files":{
+ "courier":"Assets/Courier.png","sky":"Assets/Relay Valley.png","floor":"Assets/Causeway.png",
+ "gem":"Assets/Flux.png","ledge":"Assets/Ledge.png","chime":"Assets/Flux.wav",
+ "motion":"VisualScripts/Runner.dotGraph","pickup":"VisualScripts/Collect.dotGraph",
+ "moveLua":"Scripts/Runner.lua","pickupLua":"Scripts/Collect.lua"
+}}
