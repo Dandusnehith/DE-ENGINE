@@ -54,3 +54,13 @@ shape assignment, save/reload, duplicate/undo/delete, painting a tile, opening
 both code and graph tabs, Play/Pause/Step/Resume/input/Stop and scene isolation.
 Inspected the scene, graph, code and play screenshots. This uses pre-authored
 graphs; full interactive graph authoring acceptance is still separate.
+
+## 11 / 13 / 14 — first installation checkpoint
+Inno Setup 6.7.3 built the installer. `tests/install.ps1` succeeded on the
+development Windows 11 profile in `DE install d07ca366\Program Files\DOT ENGINE`:
+Start Menu targets, HKCU association and quoting, rerun restoring the player,
+UI Automation click New project → Create and open, installed Hub starting
+installed Editor for QA Platformer, closing, reopening directly and uninstall
+with project preserved. The test used default resolution and Flow, not a clean
+VM. The packaged Flow and Lua examples each reported OpenGL 3.3.0, 110 frames,
+contact=true, score=1, minY=204.800064, no audio error messages.

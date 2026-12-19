@@ -22,6 +22,7 @@ QString publish(const Project& p,QString host,QString destination,QString execut
     copy(p.file,"Data/Game.dotproj");copy(p.path("Settings/assets.json"),"Data/Settings/assets.json");
     copy(p.path("Scenes/Main.dotScene"),"Data/Scenes/Main.dotScene");
     for(auto it=p.assets.begin();it!=p.assets.end();++it)copy(p.asset(it.key()),"Data/"+it.value());
+    if(QDir(host+"/Licenses").exists())copyTree(host+"/Licenses",root+"/Licenses");
     Project::open(root+"/Data/Game.dotproj");
     write(root+"/qt.conf","[Paths]\nPlugins=.\n");
     store(root+"/Build report.json",{{"format",1},{"title",p.name},{"target","Windows x64 Release"},{"executable",executable+".exe"},
