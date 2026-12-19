@@ -19,12 +19,12 @@ void Audio::start(QString path,double gain,bool loop){
 void Audio::tick(){
     if(repeat&&stream&&SDL_GetAudioStreamQueued(stream)<clip.size()/2)SDL_PutAudioStreamData(stream,clip.constData(),clip.size());
 }
-World::World(Project p,bool audio):sound(audio),project(std::move(p)),actors(project.scene.entities.size()){
+World::World(Project p,bool audio,const QMap<QString,QString>& overrides):sound(audio),project(std::move(p)),actors(project.scene.entities.size()){
     project.validate();physics.SetContactListener(this);
     for(int i=0;i<actors.size();++i){
         auto& e=project.scene.entities[i];auto& a=actors[i];
-        if(!e.flow.isEmpty())a.graph=Graph::load(document(project.asset(e.flow)));
-        if(!e.lua.isEmpty())a.script=std::make_unique<Script>(project.asset(e.lua));
+        if(!e.flow.isEmpty())a.graph=Graph::load(document(overrides.value(e.flow,project.asset(e.flow))));
+        if(!e.lua.isEmpty())a.script=std::make_unique<Script>(overrides.value(e.lua,project.asset(e.lua)));
         if(e.body!="None"||e.shape!="None"){
             b2BodyDef def;def.type=e.body=="Dynamic"?b2_dynamicBody:e.body=="Kinematic"?b2_kinematicBody:b2_staticBody;
             def.fixedRotation=true;def.position.Set(e.x/ppm,e.y/ppm);def.angle=qDegreesToRadians(e.angle);def.gravityScale=e.gravity;def.userData.pointer=i;
@@ -126,6 +126,7 @@ int paint(QPainter& p,const Project& project,Images& images,const World* world,b
             p.drawImage(rect,img,QRectF(width*frame,0,width,img.height()));++draws;
         }else if(e.text.isEmpty()){p.fillRect(rect,QColor(e.color));++draws;}
         if(!e.text.isEmpty()){
+            if(e.screen&&e.tag=="Button"&&e.sprite.isEmpty())p.fillRect(rect,QColor("#23544c"));
             QFont font("Segoe UI");font.setPixelSize(e.font);font.setWeight(QFont::DemiBold);p.setFont(font);p.setPen(QColor(e.color));
             auto text=e.text;text.replace("{score}",QString::number(world?world->score:0));p.drawText(rect,Qt::AlignCenter,text);++draws;
         }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>DOT ENGINE · Field guide</title>
+<style>body{margin:60px auto;max-width:760px;padding:0 30px 120px;background:#181b20;color:#dce3ea;font:17px/1.65 'Segoe UI',sans-serif}h1,h2{color:#69e0bd;line-height:1.25;margin-top:42px}code,pre,kbd{color:#ffd093;font:15px/1.6 Consolas,monospace}pre{background:#101216;padding:20px;overflow:auto}b{color:#fff}small{letter-spacing:2px}img{width:44px;vertical-align:middle}</style>
+<small><img src="dot.png" alt=""> DOT ENGINE &nbsp;/&nbsp; FIELD GUIDE &nbsp; 0.1</small>
+<h1>Your first platformer</h1>
+<p>In Hub, choose <b>New project</b>. Give it an unused name, select a Platformer template, pick the game window size and click <b>Create and open</b>. The scene uses a 640 × 360 canvas scaled to your window. Save your source project outside the installation folder.</p>
+<p>Press <kbd>F5</kbd> to play. Use A/D or Left/Right and Space. Collect the cell on the causeway, jump up the west gantry, then cross the tower. Press <kbd>F6</kbd> to pause, <kbd>F10</kbd> for one tick, <kbd>Shift+F5</kbd> to stop. Play runs a copy; save source changes with <kbd>Ctrl+S</kbd>.</p>
+<h2>Build the scene</h2>
+<p>Middle-drag pans, the wheel zooms, <kbd>Ctrl+0</kbd> fits. Select in the hierarchy or canvas. Drag an empty region for a marquee, Ctrl-click to extend. Drag a corner to resize and the top handle to rotate. Use <kbd>Ctrl+D</kbd> to duplicate. Visibility and selection locks do not disable physics. Higher layers draw last. A screen layer draws above world objects.</p>
+<p>Import with <kbd>Ctrl+I</kbd>. Double-click an image in Project files to create an entity, or assign its ID in the Sprite renderer field. Set Columns and FPS for a horizontal sprite sheet, then use Window → Animation to preview or scrub. <kbd>Ctrl+T</kbd> toggles the tile brush: select an image, cell size, layer and solid collision, then left-drag to paint or right-drag to erase. Tiles are scene entities. Right-click an entity to save an independent prefab snapshot. Double-click the prefab to instantiate.</p>
+<p>For a simple player, set Body to Dynamic, Shape to Box, Friction to zero and Tag to <code>Player</code>. Give the floor a Static box. <kbd>F8</kbd> toggles collider outlines, velocity lines and contact markers. To make a pickup, give a sprite a Circle sensor, a WAV clip, a burst size and the Collect behavior. Use Entity → HUD text with <code>FLUX {score}</code> to display the score.</p>
+<h2>DE Visual Flow</h2>
+<p>Select an entity and choose Assets → New Visual Flow. The graph attaches to the selection. Double-click a graph in Project files to reopen it. Right-click empty space or press Insert to find a node. Click the two pins to connect them. White is execution, mint is Number, orange is Bool. Right-click a pin to disconnect. Double-click a node to edit its constants, input key or variable. A wire overrides its constant. True is 1 and false is 0. Drag the background to pan. Ctrl+0 fits the graph.</p>
+<p>Build movement by linking <b>Update → Set velocity X → Branch</b>. Feed <b>Axis</b> (key pair <code>LEFT,RIGHT</code>) into <b>Multiply</b> A, set B to 170, then connect its result to Set velocity X. Combine <b>Pressed</b> (SPACE) and <b>Grounded</b> with <b>And</b>. Feed that into Branch and link True to <b>Set velocity Y</b> with A = −365. Inspect Runner.dotGraph for the working example.</p>
+<p>Events execute top to bottom in stored node order. Branch uses True/False; the other actions have a single successor. Values are evaluated on demand. Cycles and mismatched pin types are rejected. F9 on a node pauses at the end of a tick containing that node. Window → Runtime displays recent operations, entity velocities and variables. Breakpoints are ignored by the exported player.</p>
+<h2>DE Code Studio</h2>
+<p>Create or open a Lua file. Use Ctrl+Space for completion, Ctrl+F to find, Ctrl+H to replace. A script on an entity has one persistent self table. Callbacks include OnCreate, OnUpdate, OnClick, OnTriggerEnter/Exit and OnCollisionEnter/Exit. Events receive self and a 1/60 second delta. Flow runs first. Use <code>Flow.get("key")</code> and <code>Flow.set("key", number)</code> for per-entity numeric variables shared with Read and Write nodes.</p>
+<pre>function OnCreate(self)
+    self.speed = 170
+end
+
+function OnUpdate(self, dt)
+    local direction = Vector2.zero()
+    if Input.is_pressed("RIGHT") then direction.x = 1 end
+    if Input.is_pressed("LEFT") then direction.x = -1 end
+    self.transform.position =
+        self.transform.position + direction * self.speed * dt
+end</pre>
+<p>For a dynamic body, drive <code>self.velocity.x</code> and <code>self.velocity.y</code> instead of teleporting it. The positive Y axis points down. <code>self.grounded</code> reads floor contact and <code>self.otherTag</code> identifies the other collider. Update <code>self.score</code> or set <code>self.playSound</code>, <code>self.burst</code>, <code>self.destroy</code> to true to request actions. See Scripts/Collect.lua. Script execution has an instruction and memory budget; filesystem, OS and package libraries are unavailable.</p>
+<h2>Publish and back up</h2>
+<p>Use Ctrl+B. Choose a fresh output directory. The game runs from that directory with no editor installation. Distribute the entire directory including DLLs, Data and licenses. F11 toggles fullscreen, P pauses and Escape quits. The Release player needs an OpenGL 3.3 driver. Keep source files separately.</p>
+<p>Right-click a Hub project and choose Back up to. This creates a separate project with its own manifest. Restore by opening the backup's .dotproj. Forget from list removes the recent entry only. Use Window → Reset layout to recover a hidden dock. Search commands with Ctrl+Shift+P.</p>
+<p>Dandusnehith · DS_DEX_DEV Studios</p></html>

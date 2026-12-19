@@ -41,6 +41,7 @@ inline void theme(bool light=false){
 QToolTip {color:#edf6fc; background:#23262d; border:1px solid #49515f; padding:4px}
 QMainWindow::separator {background:%3;width:4px;height:4px}
 QMainWindow::separator:hover {background:%7}
+QSpinBox::up-button,QSpinBox::down-button,QDoubleSpinBox::up-button,QDoubleSpinBox::down-button {width:14px;background:%6;border:0}
 QToolBar {spacing:4px;padding:5px;border:0;border-bottom:1px solid %4;background:%1}
 QToolBar::separator {width:1px;background:%4;margin:5px}
 QMenuBar {background:%3;padding:3px}

@@ -45,3 +45,12 @@ reduced PATH to Windows directories, launched each EXE in its output directory,
 and verified a 110-frame input replay including GL readback, contact, jump,
 score and no audio error messages. Input injected at the runtime action layer.
 This is not a clean Windows VM test. Hub → Editor still pending here.
+
+## 4 / 7–9 — native editor
+First UI run failed: undoing Duplicate lost selection, so Delete did nothing.
+Undo/redo now restores selection with the scene. Release CTest 6/6 on retry.
+The Qt UI test uses actual controls for entity creation, naming, sprite/body/
+shape assignment, save/reload, duplicate/undo/delete, painting a tile, opening
+both code and graph tabs, Play/Pause/Step/Resume/input/Stop and scene isolation.
+Inspected the scene, graph, code and play screenshots. This uses pre-authored
+graphs; full interactive graph authoring acceptance is still separate.
