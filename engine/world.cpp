@@ -9,10 +9,12 @@ void Audio::stop() {
     if (stream)
         SDL_DestroyAudioStream(stream);
     stream = nullptr;
+    paused = false;
     repeat = false;
 }
-void Audio::pause(bool paused) {
-    if (stream) {
+void Audio::pause(bool value) {
+    if (stream && paused != value) {
+        paused = value;
         if (paused)
             SDL_PauseAudioStreamDevice(stream);
         else
@@ -97,15 +99,43 @@ void World::contact(b2Contact* c, bool enter) {
                     prefix + (enter ? "Enter" : "Exit")});
 }
 void World::pause(bool value) {
+    music.pause(value || output.muted);
+    for (auto& effect : effects)
+        effect.pause(value);
     for (auto& a : actors)
         a.audio.pause(value);
+}
+void World::presentAudio() {
+    if (sound) {
+        for (const auto& cue : std::as_const(output.cues)) {
+            if (!cue.loop && output.muted)
+                continue;
+            try {
+                require(project.assets.value(cue.asset).endsWith(".wav", Qt::CaseInsensitive),
+                        "Expected WAV asset: " + cue.asset);
+                auto& voice = cue.loop ? music : effects[channel++ % 8];
+                voice.start(project.asset(cue.asset), cue.gain, cue.loop);
+            } catch (std::exception& ex) {
+                messages << ex.what();
+            }
+        }
+        if (output.muted) {
+            music.pause(true);
+            for (auto& effect : effects)
+                effect.stop();
+        } else {
+            music.pause(false);
+            music.tick();
+        }
+    }
+    output.cues.clear();
 }
 void World::dispatch(int i, QString event, QString other) {
     auto& a = actors[i];
     if (a.state.dead)
         return;
     auto& e = project.scene.entities[i];
-    Frame frame{e, a.state, held, pressed, score, other, messages, data};
+    Frame frame{e, a.state, held, pressed, score, other, messages, data, &output};
     try {
         a.graph.run(event, frame, a.trace, breakpoint);
         if (a.script)
@@ -187,6 +217,7 @@ void World::step(const QSet<QString>& keys, std::optional<QPointF> click) {
     timer.start();
     pressed = keys - held;
     held = keys;
+    output.ink.clear();
     breakpoint = false;
     auto& es = project.scene.entities;
     for (int i = 0; i < actors.size(); ++i) {
@@ -255,6 +286,7 @@ void World::step(const QSet<QString>& keys, std::optional<QPointF> click) {
             messages << QString("Save: ") + ex.what();
         }
     }
+    presentAudio();
     while (messages.size() > 512)
         messages.removeFirst();
     seconds = ++ticks * Frame::dt;
@@ -338,6 +370,44 @@ int paint(QPainter& p, const Project& project, Images& images, const World* worl
         if (debug)
             for (auto pos : world->contacts)
                 p.fillRect(QRectF(pos - QPointF(2, 2), QSizeF(4, 4)), Qt::red);
+        p.restore();
+        p.save();
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        for (const auto& cmd : world->output.ink) {
+            ++draws;
+            auto r = cmd.rect;
+            p.setPen(Qt::NoPen);
+            p.setBrush(cmd.color);
+            switch (cmd.kind) {
+            case Ink::Box:
+                p.drawRoundedRect(r, cmd.a, cmd.a);
+                break;
+            case Ink::Oval:
+                p.drawEllipse(r);
+                break;
+            case Ink::Image:
+                p.setOpacity(cmd.a);
+                p.drawImage(r, images.get(project, cmd.value));
+                p.setOpacity(1);
+                break;
+            case Ink::Text: {
+                QFont font(cmd.b == 1 ? "Georgia" : cmd.b == 2 ? "Consolas" : "Segoe UI");
+                font.setPixelSize(int(cmd.a));
+                font.setBold(true);
+                p.setFont(font);
+                p.setPen(cmd.color);
+                p.drawText(r, Qt::AlignCenter | Qt::TextSingleLine | Qt::TextDontClip, cmd.value);
+                break;
+            }
+            case Ink::Strip: {
+                // Top and bottom edges with independent widths for road projection.
+                QPointF poly[] = {r.topLeft(), r.topRight(), {cmd.a + cmd.b, r.bottom()}, {cmd.a, r.bottom()}};
+                p.drawPolygon(poly, 4);
+                break;
+            }
+            }
+        }
         p.restore();
     }
     return draws;

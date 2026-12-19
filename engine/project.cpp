@@ -143,7 +143,8 @@ Project Project::open(QString file) {
     p.file = QFileInfo(file).absoluteFilePath();
     p.root = QFileInfo(p.file).absolutePath();
     auto m = document(p.file);
-    require(m["engine"] == "0.1", "This project requires engine " + m["engine"].toString());
+    require(m["engine"] == "0.1" || m["engine"] == "0.2",
+            "This project requires engine " + m["engine"].toString());
     p.name = safeName(m["name"].toString());
     p.resolution = {m["width"].toInt(), m["height"].toInt()};
     require(p.resolution.width() >= 320 && p.resolution.height() >= 180 && p.resolution.width() <= 8192 &&
@@ -162,8 +163,14 @@ Project Project::create(QString folder, QString name, QSize size, QString source
     p.root = QDir(folder).absoluteFilePath(safeName(name));
     p.file = p.root + "/" + name + ".dotproj";
     require(QDir().mkpath(folder) && QDir(folder).mkdir(name), "Choose an unused folder: " + p.root);
-    if (!source.isEmpty())
-        copyTree(source, p.root);
+    if (!source.isEmpty()) {
+        for (auto dir : {"Assets", "Scripts", "Scenes", "Settings", "VisualScripts", "Prefabs", "Animations", "UI"})
+            if (QDir(source + "/" + dir).exists())
+                copyTree(source + "/" + dir, p.root + "/" + dir);
+        for (auto file : {"README.md", "TEMPLATE-LICENSE.txt"})
+            if (QFileInfo::exists(source + "/" + file))
+                require(QFile::copy(source + "/" + file, p.root + "/" + file), "Cannot copy template notes");
+    }
     for (QString dir : {"Assets", "Scripts", "Scenes", "Settings", "VisualScripts", "Prefabs", "Animations",
                         "UI", "Builds", "Backups", "Cache"})
         require(QDir().mkpath(p.path(dir)), "Cannot create " + dir);
@@ -172,7 +179,7 @@ Project Project::create(QString folder, QString name, QSize size, QString source
         p.saveIndex();
     }
     store(p.file, {{"format", 1},
-                   {"engine", "0.1"},
+                   {"engine", "0.2"},
                    {"name", name},
                    {"width", size.width()},
                    {"height", size.height()}});

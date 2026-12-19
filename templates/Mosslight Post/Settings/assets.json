@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "files": {
+    "cover": "Assets/cover.png",
+    "fox": "Assets/fox.png",
+    "hedge": "Assets/hedge.png",
+    "hit": "Assets/hit.wav",
+    "launch": "Assets/launch.wav",
+    "music": "Assets/music.wav",
+    "parcel": "Assets/parcel.png",
+    "reward": "Assets/reward.wav",
+    "tap": "Assets/tap.wav",
+    "wood": "Assets/wood.png",
+    "game": "Scripts/Game.lua"
+  }
+}

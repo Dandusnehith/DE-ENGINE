@@ -8,6 +8,7 @@ class Audio {
     SDL_AudioStream* stream = nullptr;
     QByteArray clip;
     bool repeat = false;
+    bool paused = false;
 
   public:
     ~Audio();
@@ -46,11 +47,15 @@ class World : public b2ContactListener {
     QSet<QString> held, pressed;
     b2World physics{{0, 24}};
     bool sound;
+    Audio music, effects[8];
+    int channel = 0;
+    void presentAudio();
     QList<int> cameras;
 
   public:
     Project project;
     Gameplay data;
+    Presentation output;
     std::vector<Actor> actors;
     QStringList messages;
     QList<Particle> particles;

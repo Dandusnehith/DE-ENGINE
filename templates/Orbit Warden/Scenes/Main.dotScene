@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "width": 960,
+  "height": 540,
+  "entities": [
+    {
+      "uid": "title",
+      "name": "Key art",
+      "sprite": "cover",
+      "x": 480,
+      "y": 270,
+      "w": 960,
+      "h": 540,
+      "locked": true
+    },
+    {
+      "uid": "director",
+      "name": "Orbit Warden  /  Game.lua",
+      "lua": "game",
+      "screen": true,
+      "x": 480,
+      "y": 270,
+      "w": 960,
+      "h": 540,
+      "opacity": 0
+    }
+  ]
+}

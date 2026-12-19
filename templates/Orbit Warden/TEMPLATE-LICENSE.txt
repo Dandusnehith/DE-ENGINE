@@ -1,0 +1,14 @@
+Orbit Warden — Space survival shooter
+Created by Dandusnehith at DS_DEX_DEV Studios.
+
+Original artwork: four original ships, nebula background, particle effects
+and cover illustration.
+Original electronic score: music, tap, reward, hit and launch cues.
+Wave design: nine sectors with escalating counts, spawn intervals and bosses.
+Script: Game.lua demonstrates assisted aiming, upgrades, combo scoring,
+persistent progression and the new Draw / Input / Game Lua APIs.
+
+You may edit and redistribute this project as part of your own games built
+with DE ENGINE. The studio's name and the engine URL must remain in the
+credits. No separate license is granted for the artwork or music outside
+DE ENGINE projects.

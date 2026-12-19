@@ -2,6 +2,25 @@
 #include "gameplay.h"
 struct lua_State;
 namespace de {
+// Screen-space commands are recorded once per simulation tick. Repainting an
+// editor dock (including while paused) must not advance the Lua VM.
+struct Ink {
+    enum Kind { Box, Oval, Image, Text, Strip } kind;
+    QRectF rect;
+    QString value;
+    QColor color;
+    double a = 0, b = 0;
+};
+struct Cue {
+    QString asset;
+    double gain;
+    bool loop;
+};
+struct Presentation {
+    QList<Ink> ink;
+    QList<Cue> cues;
+    bool muted = false;
+};
 struct State {
     double vx = 0, vy = 0;
     bool grounded = false, dead = false, play = false, stop = false, emitBurst = false;
@@ -18,6 +37,7 @@ struct Frame {
     QString other;
     QStringList& log;
     Gameplay& game;
+    Presentation* output = nullptr;
     static constexpr double dt = 1. / 60;
 };
 struct NodeType {

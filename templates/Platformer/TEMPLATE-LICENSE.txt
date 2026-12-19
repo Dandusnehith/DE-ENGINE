@@ -1,0 +1,14 @@
+Sunfall Relay — Platformer template
+Created by Dandusnehith at DS_DEX_DEV Studios.
+
+Original artwork: Courier sprite, Relay Valley background, ledge tiles and
+Flux pickup animation.
+Original electronic score: Flux pickup sound.
+Two implementations: DE Visual Flow (Runner.dotGraph / Collect.dotGraph)
+and Lua (Runner.lua / Collect.lua). Demonstrates fixed-tick physics,
+camera follow, particles, HUD and versioned saves.
+
+You may edit and redistribute this project as part of your own games built
+with DE ENGINE. The studio's name and the engine URL must remain in the
+credits. No separate license is granted for the artwork or music outside
+DE ENGINE projects.

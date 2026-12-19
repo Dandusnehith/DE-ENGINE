@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "files": {
+    "cover": "Assets/cover.png",
+    "gt": "Assets/gt.png",
+    "hit": "Assets/hit.wav",
+    "launch": "Assets/launch.wav",
+    "music": "Assets/music.wav",
+    "reward": "Assets/reward.wav",
+    "rival": "Assets/rival.png",
+    "sky1": "Assets/sky1.png",
+    "sky2": "Assets/sky2.png",
+    "sky3": "Assets/sky3.png",
+    "tap": "Assets/tap.wav",
+    "turbo": "Assets/turbo.png",
+    "game": "Scripts/Game.lua"
+  }
+}

@@ -58,6 +58,67 @@ int held(lua_State* l) {
     lua_pushboolean(l, f && f->held.contains(QString::fromUtf8(key).toUpper()));
     return 1;
 }
+int tapped(lua_State* l) {
+    auto key = luaL_checkstring(l, 1);
+    auto* f = context(l);
+    lua_pushboolean(l, f && f->pressed.contains(QString::fromUtf8(key).toUpper()));
+    return 1;
+}
+int exists(lua_State* l) {
+    auto slot = luaL_checkinteger(l, 1);
+    auto* f = context(l);
+    lua_pushboolean(l, f && slot >= 0 && slot <= 9 && f->game.exists(int(slot)));
+    return 1;
+}
+double number(lua_State* l, int i, double fallback = 0) {
+    auto n = luaL_optnumber(l, i, fallback);
+    if (!std::isfinite(n) || qAbs(n) > 65536)
+        luaL_error(l, "Expected bounded screen coordinate");
+    return n;
+}
+int cue(lua_State* l) {
+    auto f = context(l);
+    if (!f || !f->output || f->output->cues.size() >= 12)
+        return luaL_error(l, "Sound requires an event (12 cues per tick)");
+    auto key = luaL_checkstring(l, 1);
+    if (lua_rawlen(l, 1) > 128)
+        return luaL_error(l, "Invalid audio asset ID");
+    double gain = qBound(0., number(l, 2, 1), 1.);
+    f->output->cues.append(Cue{QString::fromUtf8(key), gain, bool(lua_toboolean(l, 3))});
+    return 0;
+}
+int mute(lua_State* l) {
+    if (auto f = context(l); f && f->output)
+        f->output->muted = lua_toboolean(l, 1);
+    return 0;
+}
+int draw(lua_State* l) {
+    auto f = context(l);
+    if (!f || !f->output || f->output->ink.size() >= 4096)
+        return luaL_error(l, "Draw requires an event (4096 commands per tick)");
+    auto kind = static_cast<Ink::Kind>(lua_tointeger(l, lua_upvalueindex(1)));
+    auto value = luaL_checkstring(l, 1);
+    if (lua_rawlen(l, 1) > 512)
+        return luaL_error(l, "Draw string too long");
+    double x = number(l, 2), y = number(l, 3), w = number(l, 4);
+    double h = kind == Ink::Text ? 0 : number(l, 5);
+    double a = number(l, 6, kind == Ink::Image ? 1 : 0), b = number(l, 7);
+    auto color = kind == Ink::Text ? luaL_checkstring(l, 5) : value;
+    Ink cmd{kind, {x, y, w, h}, {}, {}, a, b};
+    if (kind != Ink::Image)
+        cmd.color = QColor::fromString(QString::fromUtf8(color, int(qMin<size_t>(strlen(color), 16))));
+    if (kind == Ink::Image || kind == Ink::Text)
+        cmd.value = QString::fromUtf8(value);
+    if (kind == Ink::Image)
+        cmd.a = qBound(0., a, 1.);
+    if (kind == Ink::Text) {
+        cmd.rect = QRectF(x - 1, y - 1, 2, 2);
+        cmd.a = qBound(1., w, 256.);
+        cmd.b = a;
+    }
+    f->output->ink.append(std::move(cmd));
+    return 0;
+}
 int get(lua_State* l) {
     auto key = luaL_checkstring(l, 1);
     auto* f = context(l);
@@ -152,7 +213,17 @@ Script::Script(QString path) : file(path) {
         lua_newtable(L);
         lua_pushcfunction(L, held);
         lua_setfield(L, -2, "is_pressed");
+        lua_pushcfunction(L, tapped);
+        lua_setfield(L, -2, "tapped");
         lua_setglobal(L, "Input");
+        lua_newtable(L);
+        int shape = 0;
+        for (auto key : {"box", "oval", "image", "text", "strip"}) {
+            lua_pushinteger(L, shape++);
+            lua_pushcclosure(L, draw, 1);
+            lua_setfield(L, -2, key);
+        }
+        lua_setglobal(L, "Draw");
         lua_newtable(L);
         lua_pushcfunction(L, get);
         lua_setfield(L, -2, "get");
@@ -167,6 +238,12 @@ Script::Script(QString path) : file(path) {
             lua_pushcclosure(L, gameplay, 1);
             lua_setfield(L, -2, key);
         }
+        lua_pushcfunction(L, exists);
+        lua_setfield(L, -2, "exists");
+        lua_pushcfunction(L, cue);
+        lua_setfield(L, -2, "sound");
+        lua_pushcfunction(L, mute);
+        lua_setfield(L, -2, "mute");
         lua_setglobal(L, "Game");
         check(luaL_loadstring(L, bootstrap));
         check(lua_pcall(L, 0, 1, 0));

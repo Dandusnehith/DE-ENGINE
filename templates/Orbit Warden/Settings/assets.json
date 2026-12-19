@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "files": {
+    "cover": "Assets/cover.png",
+    "hit": "Assets/hit.wav",
+    "lance": "Assets/lance.png",
+    "launch": "Assets/launch.wav",
+    "music": "Assets/music.wav",
+    "nebula": "Assets/nebula.png",
+    "queen": "Assets/queen.png",
+    "reward": "Assets/reward.wav",
+    "scout": "Assets/scout.png",
+    "tap": "Assets/tap.wav",
+    "wasp": "Assets/wasp.png",
+    "game": "Scripts/Game.lua"
+  }
+}

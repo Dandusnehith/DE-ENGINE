@@ -97,6 +97,10 @@ int run(QStringList args) {
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT)
                 done = true;
+            if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST && !check && !replay) {
+                paused = true;
+                world.pause(true);
+            }
             if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
                 if (event.key.key == SDLK_ESCAPE)
                     done = true;
@@ -135,8 +139,21 @@ int run(QStringList args) {
                 keys << "LEFT";
             if (axis > 9000 || SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT))
                 keys << "RIGHT";
+            auto vertical = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+            if (vertical < -9000 || SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP))
+                keys << "UP";
+            if (vertical > 9000 || SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN))
+                keys << "DOWN";
             if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH))
                 keys << "SPACE";
+            if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST))
+                keys << "B";
+            if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST))
+                keys << "Z";
+            if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_NORTH))
+                keys << "R";
+            if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START))
+                keys << "Q";
         }
         lag += std::min(.1, timer.nsecsElapsed() / 1e9);
         timer.restart();
@@ -165,6 +182,15 @@ int run(QStringList args) {
         }
         QPainter painter(&image);
         paint(painter, world.project, cache, &world);
+        if (paused) {
+            painter.fillRect(image.rect(), QColor(10, 14, 26, 206));
+            painter.setPen(Qt::white);
+            QFont font("Segoe UI");
+            font.setBold(true);
+            font.setPixelSize(qMax(14, height / 22));
+            painter.setFont(font);
+            painter.drawText(image.rect(), Qt::AlignCenter, "Paused   /   Press P to resume");
+        }
         painter.end();
         glClear(GL_COLOR_BUFFER_BIT);
         glViewport(x, y, int(width * scale), int(height * scale));

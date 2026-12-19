@@ -1,0 +1,13 @@
+Mosslight Post — Woodland delivery puzzle
+Created by Dandusnehith at DS_DEX_DEV Studios.
+
+Original artwork: fox, parcel, hedge, ground textures and cover illustration.
+Original electronic score: music, tap, reward, hit and launch cues.
+Level design: 18 hand-crafted routes on a 7×6 grid with a deterministic solver.
+Script: Game.lua demonstrates state-machine gameplay, undo history, hints,
+persistence and the new Draw / Input / Game Lua APIs.
+
+You may edit and redistribute this project as part of your own games built
+with DE ENGINE. The studio's name and the engine URL must remain in the
+credits. No separate license is granted for the artwork or music outside
+DE ENGINE projects.

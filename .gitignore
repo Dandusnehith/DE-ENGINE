@@ -4,3 +4,6 @@ out/
 *.user
 *.log
 __pycache__/
+templates/*/Cache/
+templates/*/Builds/
+templates/*/Backups/

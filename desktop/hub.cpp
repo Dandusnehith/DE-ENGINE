@@ -7,6 +7,41 @@ class Hub : public QMainWindow {
     QLineEdit* search = new QLineEdit;
     QWidget* empty = new QWidget;
     QString editor = home() + "/DOT ENGINE EDITOR.exe";
+    const QStringList games{"Mosslight Post", "Vesper Run", "Orbit Warden"};
+    const QStringList genres{"Woodland puzzle", "Arcade racing", "Space survival"};
+    const QStringList summaries{"Push the parcels onto stamps. Arrows to move, Z to undo.",
+                                "Steer with arrows. Collect energy and hold Space to boost.",
+                                "Dodge the swarm with arrows. Space releases a pulse."};
+    void gallery() {
+        QDialog dialog(this);
+        dialog.setWindowTitle("Game templates");
+        auto layout = new QVBoxLayout(&dialog);
+        layout->setContentsMargins(24, 24, 24, 24);
+        layout->setSpacing(15);
+        layout->addWidget(label("Playable projects", "font-size:24px;font-weight:650"));
+        layout->addWidget(label("Start with an editable copy. Press F5 in the Editor to play."));
+        auto cards = new QHBoxLayout;
+        layout->addLayout(cards);
+        for (int i = 0; i < games.size(); ++i) {
+            auto column = new QVBoxLayout;
+            auto img = new QLabel;
+            img->setPixmap(QPixmap(resources() + "/Templates/" + games[i] + "/Assets/cover.png")
+                               .scaledToWidth(244, Qt::SmoothTransformation));
+            column->addWidget(img);
+            column->addWidget(label(games[i], "font-size:18px;font-weight:600"));
+            column->addWidget(label(genres[i] + "   /   Lua"));
+            auto use = button("Create project", 0xe710, true);
+            column->addWidget(use);
+            cards->addLayout(column);
+            connect(use, &QPushButton::clicked, &dialog, [&, i] { dialog.done(i + 4); });
+        }
+        auto basic = button("Sunfall Relay or empty scene", 0xe8f1);
+        layout->addWidget(basic);
+        connect(basic, &QPushButton::clicked, &dialog, [&] { dialog.done(1); });
+        int choice = dialog.exec();
+        if (choice)
+            create(choice - 1);
+    }
     QString base() const {
         return prefs
             .value("base",
@@ -68,11 +103,13 @@ class Hub : public QMainWindow {
         auto form = new QFormLayout;
         v.addLayout(form);
         form->setSpacing(12);
-        auto name = new QLineEdit("Sunfall Relay");
+        auto name = new QLineEdit(mode >= 3 ? games[mode - 3] : "Sunfall Relay");
         name->setObjectName("name");
         name->selectAll();
         auto tmpl = new QComboBox;
         tmpl->addItems({"Platformer   /   DE Visual Flow", "Platformer   /   Lua", "Empty scene"});
+        for (int i = 0; i < games.size(); ++i)
+            tmpl->addItem(games[i] + "   /   " + genres[i]);
         tmpl->setCurrentIndex(mode);
         auto res = new QComboBox;
         res->addItems({"1280 × 720", "1920 × 1080", "960 × 540", "640 × 360"});
@@ -87,9 +124,19 @@ class Hub : public QMainWindow {
         form->addRow("Location", row);
         auto hint = label("", "color:#91a2b0");
         v.addWidget(hint);
-        auto update = [=] {
+        auto update = [=, this] {
             bool blank = tmpl->currentIndex() == 2;
             preview->setVisible(!blank);
+            int game = tmpl->currentIndex() - 3;
+            if (!name->isModified())
+                name->setText(game >= 0 ? games[game] : blank ? "New game" : "Sunfall Relay");
+            if (game >= 0) {
+                preview->setAlignment(Qt::AlignCenter);
+                preview->setPixmap(QPixmap(resources() + "/Templates/" + games[game] + "/Assets/cover.png")
+                                       .scaledToHeight(132, Qt::SmoothTransformation));
+                hint->setText(summaries[game]);
+                return;
+            }
             preview->setPixmap(QPixmap(resources() + "/Templates/Platformer/Assets/Relay Valley.png")
                                    .scaledToWidth(462, Qt::FastTransformation)
                                    .copy(0, 49, 462, 132));
@@ -118,7 +165,8 @@ class Hub : public QMainWindow {
                 require(QDir::isAbsolutePath(dir), "Use an absolute project directory");
                 auto project = Project::create(
                     dir, name->text().trimmed(), {dims[0].toInt(), dims[1].toInt()},
-                    tmpl->currentIndex() == 2 ? QString() : resources() + "/Templates/Platformer");
+                    tmpl->currentIndex() == 2 ? QString() : resources() + "/Templates/" +
+                        (tmpl->currentIndex() >= 3 ? games[tmpl->currentIndex() - 3] : QString("Platformer")));
                 if (tmpl->currentIndex() == 1)
                     useLua(project);
                 prefs.setValue("base", dir);
@@ -219,7 +267,7 @@ class Hub : public QMainWindow {
         projects->setCheckable(true);
         projects->setChecked(true);
         connect(projects, &QPushButton::clicked, this, [projects] { projects->setChecked(true); });
-        nav("Templates", 0xe80a, [this] { create(); });
+        nav("Templates", 0xe80a, [this] { gallery(); });
         nav("User manual", 0xe8f1, manual);
         rail->addStretch();
         nav("Switch theme", 0xe793, toggleTheme);
@@ -228,12 +276,12 @@ class Hub : public QMainWindow {
             for (auto& f : {"DOT ENGINE EDITOR.exe", "SDL3.dll",
                             "Resources/Templates/Platformer/Settings/assets.json", "Player/Player.exe"})
                 info << QString(QFileInfo::exists(home() + "/" + f) ? "Installed   " : "Missing   ") + f;
-            QMessageBox::information(this, "DOT ENGINE   /   0.1.0",
+            QMessageBox::information(this, "DOT ENGINE   /   0.2.0",
                                      home() + "\n\n" + info.join('\n') +
                                          "\n\nDandusnehith   ·   DS_DEX_DEV Studios");
         });
         rail->addSpacing(10);
-        rail->addWidget(label("    HUB   /   0.1.0    •    x64", "color:#8593a6;font-size:12px"));
+        rail->addWidget(label("    HUB   /   0.2.0    •    x64", "color:#8593a6;font-size:12px"));
         auto body = new QVBoxLayout;
         shell->addLayout(body, 1);
         body->setContentsMargins(30, 32, 30, 24);
@@ -243,6 +291,9 @@ class Hub : public QMainWindow {
         top->addWidget(label("Projects", "font-size:26px;font-weight:600"), 1);
         auto add = button("Open project", 0xe838), make = button("New project", 0xe710, true);
         top->addWidget(add);
+        auto galleryButton = button("Game templates", 0xe80a);
+        top->addWidget(galleryButton);
+        connect(galleryButton, &QPushButton::clicked, this, [this] { gallery(); });
         top->addWidget(make);
         connect(make, &QPushButton::clicked, this, [this] { create(); });
         connect(add, &QPushButton::clicked, this, [this] {

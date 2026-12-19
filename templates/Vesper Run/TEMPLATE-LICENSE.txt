@@ -1,0 +1,14 @@
+Vesper Run — Sunset highway time trial
+Created by Dandusnehith at DS_DEX_DEV Studios.
+
+Original artwork: GT, Turbo and Rival sprites, three hand-painted sky panoramas,
+road geometry and cover illustration.
+Original electronic score: music, tap, reward, hit and launch cues.
+Track design: three courses with fixed traffic spawns for reproducible runs.
+Script: Game.lua demonstrates perspective projection, lane logic, energy
+management, time limits and the new Draw / Input / Game Lua APIs.
+
+You may edit and redistribute this project as part of your own games built
+with DE ENGINE. The studio's name and the engine URL must remain in the
+credits. No separate license is granted for the artwork or music outside
+DE ENGINE projects.
