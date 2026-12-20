@@ -67,6 +67,34 @@ int main(int argc, char** argv) {
             require(w.grab().save(home() + "/../" + name + ".png"), "Screenshot");
         };
         shot("scene");
+        auto original = view->project.scene;
+        view->project.scene.entities[0].locked = false;
+        view->project.scene.entities[1].locked = false;
+        view->selected = {0, 1};
+        view->selectedChanged();
+        auto batch = w.findChild<QScrollArea*>()->widget();
+        require(batch->findChild<QLabel*>("BatchSelection"), "Batch inspector");
+        auto firstX = view->project.scene.entities[0].x;
+        auto secondX = view->project.scene.entities[1].x;
+        batch->findChild<QDoubleSpinBox*>("BatchOffsetX")->setValue(20);
+        batch->findChild<QPushButton*>("BatchMove")->click();
+        require(view->project.scene.entities[0].x == firstX + 20 &&
+                view->project.scene.entities[1].x == secondX + 20, "Batch relative move");
+        invoke("Undo");
+        require(view->project.scene.entities[0].x == firstX &&
+                view->project.scene.entities[1].x == secondX, "Batch undo is atomic");
+        view->project.scene.entities[1].locked = true;
+        view->selectedChanged();
+        batch = w.findChild<QScrollArea*>()->widget();
+        batch->findChild<QDoubleSpinBox*>("BatchOpacity")->setValue(.4);
+        auto lockedOpacity = view->project.scene.entities[1].opacity;
+        batch->findChild<QPushButton*>("BatchAppearance")->click();
+        require(view->project.scene.entities[0].opacity == .4 &&
+                view->project.scene.entities[1].opacity == lockedOpacity, "Batch respects locks");
+        invoke("Undo");
+        view->project.scene = original;
+        view->selected = {0};
+        view->changed();
         invoke("New sprite");
         auto editor = w.findChild<QScrollArea*>()->widget();
         auto setName = [&](QString text) {

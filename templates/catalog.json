@@ -140,6 +140,13 @@
       "description": "Route thirty cargo crates into their matching bins.",
       "controls": "Up / Down: bin   Space: route cargo",
       "added": "0.3.0"
+    },
+    {
+      "name": "Beacon Dash",
+      "genre": "Arcade",
+      "description": "Collect ten beacons while avoiding moving bars.",
+      "controls": "Arrows: move   R: restart   Q: pause",
+      "added": "0.3.0"
     }
   ]
 }

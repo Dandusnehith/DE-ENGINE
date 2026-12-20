@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "width": 960,
+  "height": 540,
+  "entities": [
+    {
+      "uid": "cover",
+      "name": "Project cover",
+      "sprite": "cover",
+      "x": 480,
+      "y": 270,
+      "w": 960,
+      "h": 540,
+      "locked": true
+    },
+    {
+      "uid": "game",
+      "name": "Game director / edit Game.lua",
+      "lua": "game",
+      "x": 480,
+      "y": 270,
+      "w": 960,
+      "h": 540,
+      "opacity": 0,
+      "screen": true
+    }
+  ]
+}
