@@ -13,7 +13,7 @@ function Tree([string]$from,[string]$to) {
 }
 Folder $legal
 Folder $source
-foreach($item in @("DOT ENGINE HUB.exe","DOT ENGINE EDITOR.exe","Qt6Core.dll","Qt6Sql.dll","Qt6Gui.dll","Qt6Widgets.dll","SDL3.dll","libgcc_s_seh-1.dll","libwinpthread-1.dll","libstdc++-6.dll","qt.conf")){
+foreach($item in @("DOT ENGINE HUB.exe","DOT ENGINE EDITOR.exe","DOT ENGINE UPDATER.exe","Qt6Core.dll","Qt6Sql.dll","Qt6Gui.dll","Qt6Widgets.dll","SDL3.dll","libgcc_s_seh-1.dll","libwinpthread-1.dll","libstdc++-6.dll","qt.conf")){
     Copy-Item "$bin\$item" $apps -Force
 }
 foreach($dir in @("platforms","sqldrivers","imageformats","Player","Resources")){

@@ -423,6 +423,10 @@ class Hub : public QMainWindow {
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
     init("DOT ENGINE HUB");
+    if (!app.arguments().contains("--skip-update") && QFileInfo::exists(home() + "/DOT ENGINE UPDATER.exe")) {
+        if (QProcess::startDetached(home() + "/DOT ENGINE UPDATER.exe", QStringList{}))
+            return 0;
+    }
     Hub h;
     h.show();
     return app.exec();

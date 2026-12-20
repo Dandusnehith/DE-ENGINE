@@ -46,6 +46,10 @@ void Editor::properties() {
     if (old)
         old->deleteLater();
     inspector->setWidget(host);
+    if (canvas->selected.size() > 1) {
+        batchProperties(host, body);
+        return;
+    }
     if (idx < 0) {
         body->addWidget(label("Main   /   Scene", "font-size:16px;font-weight:600"));
         auto bg = button("Background color…");

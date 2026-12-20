@@ -1,0 +1,49 @@
+param([Parameter(Mandatory=$true)][string]$Installed)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$release = Invoke-RestMethod 'https://api.github.com/repos/Dandusnehith/DE-ENGINE/releases/latest' -Headers @{'User-Agent'='DE-ENGINE-Updater'} -TimeoutSec 20
+$asset = @($release.assets | Where-Object { $_.name -eq 'DE-ENGINE-Windows-x64-updater.zip' -and $_.state -eq 'uploaded' })
+if ($asset.Count -ne 1) { Write-Output $Installed; exit 0 }
+$asset = $asset[0]
+if ($asset.digest -notmatch '^sha256:([a-fA-F0-9]{64})$') { throw 'Release has no valid SHA-256 digest.' }
+$hash = $Matches[1]
+if ($asset.browser_download_url -notmatch '^https://github\.com/Dandusnehith/DE-ENGINE/releases/download/[^/]+/DE-ENGINE-Windows-x64-updater\.zip$') { throw 'Unexpected release download URL.' }
+$root = Join-Path $env:LOCALAPPDATA 'DE ENGINE\Updates'
+$target = Join-Path $root ([string][long]$asset.id)
+if ((Test-Path "$target\complete.txt") -and (Test-Path "$target\DOT ENGINE HUB.exe")) {
+    Write-Output $target; exit 0
+}
+New-Item -ItemType Directory -Force $root | Out-Null
+# A unique staging directory is never used as a live installation.
+$stage = Join-Path $root ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory $stage | Out-Null
+$zip = Join-Path $stage 'download.zip'
+Invoke-WebRequest $asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 180
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $hash) { throw 'Download checksum mismatch.' }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [IO.Compression.ZipFile]::OpenRead($zip)
+try {
+    $size = 0L
+    foreach ($entry in $archive.Entries) {
+        $name = $entry.FullName.Replace('\','/')
+        if ($name.StartsWith('/') -or $name.Contains(':') -or $name.Split('/') -contains '..') { throw 'Unsafe archive path.' }
+        $size += $entry.Length
+        if ($size -gt 2GB -or $archive.Entries.Count -gt 30000) { throw 'Archive exceeds installation limits.' }
+    }
+} finally { $archive.Dispose() }
+$bundle = Join-Path $stage 'bundle'
+Expand-Archive -LiteralPath $zip -DestinationPath $bundle
+foreach ($name in @('DOT ENGINE HUB.exe','DOT ENGINE EDITOR.exe','DOT ENGINE UPDATER.exe','Qt6Core.dll','Resources\update.ps1','BUILD-MANIFEST.csv')) {
+    if (!(Test-Path -LiteralPath (Join-Path $bundle $name) -PathType Leaf)) { throw "Incomplete bundle: $name" }
+}
+foreach ($entry in Import-Csv -LiteralPath "$bundle\BUILD-MANIFEST.csv") {
+    $name = $entry.Path.Replace('\','/')
+    if ($name.StartsWith('/') -or $name.Contains(':') -or $name.Split('/') -contains '..') { throw 'Unsafe manifest path.' }
+    if ((Get-FileHash -LiteralPath (Join-Path $bundle $entry.Path)).Hash -ne $entry.SHA256) { throw "Installed checksum mismatch: $name" }
+}
+# Never overwrite an incomplete destination or delete the previous installation.
+if (Test-Path -LiteralPath $target) { throw 'An incomplete installation exists; use the installed Hub.' }
+Move-Item -LiteralPath $bundle -Destination $target
+Set-Content -LiteralPath "$target\complete.txt" -Value $hash
+Write-Output $target

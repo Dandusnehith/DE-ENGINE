@@ -20,6 +20,10 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 5; ++i)
             world.step({});
         require(world.messages.isEmpty(), world.messages.join("; "));
+        world.step({"SPACE"});
+        for (int i = 0; i < 120; ++i)
+            world.step(i < 60 ? QSet<QString>{"RIGHT"} : QSet<QString>{"DOWN"});
+        require(world.messages.isEmpty(), world.messages.join("; "));
         Images images;
         QImage frame(project.scene.width, project.scene.height, QImage::Format_ARGB32);
         frame.fill(Qt::transparent);

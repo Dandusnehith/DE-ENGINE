@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $bin = Join-Path $Build 'bin'
-$files = @('DOT ENGINE HUB.exe', 'DOT ENGINE EDITOR.exe', 'Qt6Core.dll', 'Qt6Gui.dll',
+$files = @('DOT ENGINE HUB.exe', 'DOT ENGINE EDITOR.exe', 'DOT ENGINE UPDATER.exe', 'Qt6Core.dll', 'Qt6Gui.dll',
     'Qt6Sql.dll', 'Qt6Widgets.dll', 'SDL3.dll', 'libgcc_s_seh-1.dll',
     'libstdc++-6.dll', 'libwinpthread-1.dll', 'qt.conf')
 $directories = @('platforms', 'imageformats', 'sqldrivers', 'Player', 'Resources')

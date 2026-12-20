@@ -59,6 +59,7 @@ class Editor : public QMainWindow {
     void refresh();
     void selection();
     void properties();
+    void batchProperties(QWidget* host, QVBoxLayout* body);
     void assets();
     void filterAssets();
     void filterHierarchy();
