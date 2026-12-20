@@ -79,15 +79,20 @@ void Editor::buildUi() {
     tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     tree->setColumnWidth(1, 25);
     browse("Hierarchy", filter, tree);
+    filter->setPlaceholderText("Filter by name or tag");
+    filter->setToolTip("Search entity names and tags (case-insensitive)");
+    filter->setAccessibleDescription(filter->toolTip());
     browse("Project files", fileFilter, files);
+    fileType->setObjectName("AssetTypeFilter");
+    fileType->setAccessibleName("Asset type filter");
+    fileType->setToolTip("Filter asset type together with the text search");
+    fileType->addItems({"All", "Images", "Scripts", "Visual Flow", "Audio", "Prefabs", "Other"});
+    auto browserLayout = static_cast<QVBoxLayout*>(docks["Project files"]->widget()->layout());
+    browserLayout->insertWidget(1, fileType);
     addDockWidget(Qt::BottomDockWidgetArea, docks["Project files"]);
-    connect(filter, &QLineEdit::textChanged, this, [this](QString s) {
-        for (int i = 0; i < tree->topLevelItemCount(); ++i) {
-            auto item = tree->topLevelItem(i);
-            item->setHidden(!item->text(0).contains(s, Qt::CaseInsensitive));
-        }
-    });
-    connect(fileFilter, &QLineEdit::textChanged, this, [this] { assets(); });
+    connect(filter, &QLineEdit::textChanged, this, [this] { filterHierarchy(); });
+    connect(fileFilter, &QLineEdit::textChanged, this, [this] { filterAssets(); });
+    connect(fileType, &QComboBox::currentIndexChanged, this, [this] { filterAssets(); });
     connect(tree, &QTreeWidget::itemSelectionChanged, this, [this] {
         canvas->selected.clear();
         for (auto it : tree->selectedItems())
@@ -118,7 +123,44 @@ void Editor::buildUi() {
         view->setMaximumBlockCount(1000);
         view->setMinimumHeight(65);
     }
-    panel("Console", console, Qt::BottomDockWidgetArea);
+    auto consoleHost = new QWidget;
+    auto consoleLayout = new QVBoxLayout(consoleHost);
+    consoleLayout->setContentsMargins(7, 6, 7, 4);
+    auto consoleTools = new QHBoxLayout;
+    auto consoleSearch = new QLineEdit;
+    consoleSearch->setObjectName("ConsoleSearch");
+    consoleSearch->setPlaceholderText("Find in console");
+    consoleSearch->setAccessibleName("Find in console");
+    consoleSearch->setClearButtonEnabled(true);
+    auto previous = button("Previous");
+    auto next = button("Next");
+    auto clear = button("Clear");
+    clear->setObjectName("ClearConsole");
+    clear->setToolTip("Clear displayed messages; the session log on disk is unchanged");
+    consoleTools->addWidget(consoleSearch, 1);
+    consoleTools->addWidget(previous);
+    consoleTools->addWidget(next);
+    consoleTools->addWidget(clear);
+    consoleLayout->addLayout(consoleTools);
+    consoleLayout->addWidget(console);
+    auto findMessage = [this, consoleSearch](bool backwards) {
+        if (consoleSearch->text().isEmpty())
+            return;
+        auto flags = backwards ? QTextDocument::FindBackward : QTextDocument::FindFlags{};
+        auto cursor = console->textCursor();
+        if (!console->find(consoleSearch->text(), flags)) {
+            console->moveCursor(backwards ? QTextCursor::End : QTextCursor::Start);
+            if (!console->find(consoleSearch->text(), flags)) {
+                console->setTextCursor(cursor);
+                statusBar()->showMessage("No matching console message", 3000);
+            }
+        }
+    };
+    connect(consoleSearch, &QLineEdit::returnPressed, this, [findMessage] { findMessage(false); });
+    connect(next, &QPushButton::clicked, this, [findMessage] { findMessage(false); });
+    connect(previous, &QPushButton::clicked, this, [findMessage] { findMessage(true); });
+    connect(clear, &QPushButton::clicked, console, &QPlainTextEdit::clear);
+    panel("Console", consoleHost, Qt::BottomDockWidgetArea);
     tabifyDockWidget(docks["Project files"], docks["Console"]);
     panel("Runtime", inspect, Qt::BottomDockWidgetArea);
     tabifyDockWidget(docks["Console"], docks["Runtime"]);
@@ -329,6 +371,7 @@ void Editor::setupCommands() {
             try {
                 play();
             } catch (std::exception& ex) {
+                commands["Play"]->setChecked(bool(world));
                 logLine(ex.what());
                 docks["Console"]->show();
                 docks["Console"]->raise();
@@ -441,6 +484,9 @@ void Editor::setupCommands() {
     }
     commands["Pause"]->setEnabled(false);
     commands["Stop"]->setEnabled(false);
+    commands["Step tick"]->setEnabled(false);
+    commands["Play"]->setCheckable(true);
+    commands["Pause"]->setCheckable(true);
     commands["Grid"]->setChecked(canvas->grid);
     commands["Snap"]->setChecked(canvas->snap);
 }

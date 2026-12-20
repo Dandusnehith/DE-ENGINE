@@ -107,6 +107,94 @@ int main(int argc, char** argv) {
         require(view->project.scene.entities.last().tag == "Tile", "Paint tile");
         invoke("Undo");
         auto files = w.findChild<QDockWidget*>("Project files")->findChild<QListWidget*>();
+        auto browser = w.findChild<QDockWidget*>("Project files");
+        auto search = browser->findChild<QLineEdit*>();
+        auto type = browser->findChild<QComboBox*>("AssetTypeFilter");
+        require(search && type && type->count() == 7 && !type->accessibleName().isEmpty(),
+                "Accessible asset type filter");
+        // Use synthetic non-image entries to cover every category without loading media.
+        view->project.assets["filter-audio"] = "Assets/Filter.WAV";
+        view->project.assets["filter-prefab"] = "Prefabs/Filter.dotPrefab";
+        view->project.assets["filter-other"] = "Assets/Filter.json";
+        invoke("Reload images");
+        auto visibleAssets = [&] {
+            QStringList names;
+            for (int i = 0; i < files->count(); ++i)
+                if (!files->item(i)->isHidden())
+                    names << files->item(i)->text();
+            return names;
+        };
+        auto allAssets = visibleAssets();
+        auto courier = files->findItems("Courier.png", Qt::MatchExactly).value(0);
+        require(courier, "Image for filter selection");
+        files->setCurrentItem(courier);
+        auto brush = w.findChild<QToolBar*>("Tile brush")->findChild<QComboBox*>();
+        require(brush && brush->findData("courier") >= 0, "Image brush");
+        brush->setCurrentIndex(brush->findData("courier"));
+        auto iconKey = courier->icon().cacheKey();
+        type->setCurrentText("Images");
+        search->setText("cOuRiEr");
+        require(visibleAssets() == QStringList{"Courier.png"}, "Image and text intersection");
+        require(files->currentItem() == courier && courier->isSelected(), "Visible selection retained");
+        require(courier->icon().cacheKey() == iconKey, "Search reuses thumbnail");
+        search->setText("no matching asset");
+        require(visibleAssets().isEmpty(), "No matching assets");
+        search->clear();
+        require(files->currentItem() == courier && courier->isSelected() && !courier->isHidden(),
+                "Selection restored after text reset");
+        search->setText("RUNNER");
+        type->setCurrentText("Scripts");
+        require(visibleAssets() == QStringList{"Runner.lua"}, "Script and text intersection");
+        type->setCurrentText("Visual Flow");
+        require(visibleAssets() == QStringList{"Runner.dotGraph"}, "Flow and text intersection");
+        type->setCurrentText("All");
+        require(visibleAssets() == QStringList{"Runner.dotGraph", "Runner.lua"},
+                "All resets type but retains text search");
+        search->setText("filter");
+        for (auto category : {"Audio", "Prefabs", "Other"}) {
+            type->setCurrentText(category);
+            auto expected = QString(category) == "Audio" ? "Filter.WAV"
+                            : QString(category) == "Prefabs" ? "Filter.dotPrefab" : "Filter.json";
+            require(visibleAssets() == QStringList{expected}, "Asset category " + QString(category));
+        }
+        type->setCurrentText("All");
+        search->clear();
+        require(visibleAssets() == allAssets, "Both asset filters reset");
+        require(files->currentItem() == courier && courier->isSelected(), "Type reset retains selection");
+        require(view->brush == "courier" && brush->currentData().toString() == "courier",
+                "Filtering preserves brush");
+        for (auto key : {"filter-audio", "filter-prefab", "filter-other"})
+            view->project.assets.remove(key);
+        invoke("Reload images");
+        require(files->currentItem() && files->currentItem()->data(Qt::UserRole).toString() == "courier",
+                "Asset refresh retains selection by key");
+        require(view->brush == "courier", "Asset refresh retains brush");
+
+        auto hierarchy = w.findChild<QDockWidget*>("Hierarchy");
+        auto hierarchySearch = hierarchy->findChild<QLineEdit*>();
+        auto tree = hierarchy->findChild<QTreeWidget*>();
+        require(hierarchySearch && tree && !hierarchySearch->accessibleDescription().isEmpty(),
+                "Hierarchy search hint");
+        auto oldTag = view->project.scene.entities[0].tag;
+        view->project.scene.entities[0].tag = "FilterTagOnly";
+        view->changed();
+        hierarchySearch->setText("fIlTeRtAgOnLy");
+        require(!tree->topLevelItem(0)->isHidden(), "Hierarchy input searches tag case-insensitively");
+        view->changed();
+        require(!tree->topLevelItem(0)->isHidden(), "Hierarchy refresh searches tag");
+        hierarchySearch->setText(view->project.scene.entities[0].name.toUpper());
+        require(!tree->topLevelItem(0)->isHidden(), "Hierarchy input searches name");
+        view->changed();
+        require(!tree->topLevelItem(0)->isHidden(), "Hierarchy refresh searches name");
+        hierarchySearch->setText("no matching entity");
+        view->changed();
+        for (int i = 0; i < tree->topLevelItemCount(); ++i)
+            require(tree->topLevelItem(i)->isHidden(), "Hierarchy unmatched refresh");
+        view->project.scene.entities[0].tag = oldTag;
+        hierarchySearch->clear();
+        view->changed();
+        for (int i = 0; i < tree->topLevelItemCount(); ++i)
+            require(!tree->topLevelItem(i)->isHidden(), "Hierarchy filter reset");
         auto asset = [&](QString name) {
             auto matches = files->findItems(name, Qt::MatchExactly);
             require(matches.size() == 1, "Asset " + name);
@@ -124,6 +212,9 @@ int main(int argc, char** argv) {
         require(dynamic_cast<Code*>(tab->currentWidget()), "Code view");
         invoke("Play");
         require(view->game, "Play");
+        for (auto a : w.findChildren<QAction*>())
+            if (a->text() == "Restart")
+                require(a->isChecked(), "Playback button indicates running state");
         invoke("Pause");
         int tick = view->game->ticks;
         invoke("Step tick");
@@ -136,6 +227,27 @@ int main(int argc, char** argv) {
         shot("game");
         invoke("Stop");
         require(!view->game && view->project.scene.entities[0].x == 62, "Stop isolation");
+        for (auto a : w.findChildren<QAction*>()) {
+            if (a->text() == "Play")
+                require(!a->isChecked(), "Playback indicator resets after stop");
+            if (a->text() == "Step tick")
+                require(!a->isEnabled(), "Step disabled outside playback");
+        }
+        auto consoleDock = w.findChild<QDockWidget*>("Console");
+        consoleDock->show();
+        consoleDock->raise();
+        auto consoleText = consoleDock->findChild<QPlainTextEdit*>();
+        auto consoleSearch = w.findChild<QLineEdit*>("ConsoleSearch");
+        require(consoleText && consoleSearch, "Console search controls");
+        consoleText->setPlainText("first message\nneedle message\nlast message");
+        consoleText->moveCursor(QTextCursor::End);
+        consoleSearch->setText("needle");
+        QTest::keyClick(consoleSearch, Qt::Key_Return);
+        require(consoleText->textCursor().selectedText() == "needle", "Console search wraps");
+        auto clearConsole = w.findChild<QPushButton*>("ClearConsole");
+        require(clearConsole, "Console clear control");
+        clearConsole->click();
+        require(consoleText->toPlainText().isEmpty(), "Console clear");
         invoke("Save all");
         w.close();
     } catch (std::exception& ex) {

@@ -17,8 +17,9 @@ void Editor::refresh() {
                              : e.body == "Dynamic" ? "#6ee2c0"
                                                    : "#9ab1c4"));
         it->setCheckState(1, e.visible ? Qt::Checked : Qt::Unchecked);
-        it->setHidden(!e.name.contains(filter->text(), Qt::CaseInsensitive));
+        it->setData(0, Qt::UserRole, e.tag);
     }
+    filterHierarchy();
     selection();
     stats->setText(QString("  Main   /   %1 × %2     •     %3 entities")
                        .arg(project.scene.width)
@@ -81,8 +82,11 @@ void Editor::properties() {
         auto it = tree->topLevelItem(idx);
         if (it) {
             it->setText(0, entry.name);
+            it->setData(0, Qt::UserRole, entry.tag);
+            it->setToolTip(0, entry.tag + "   /   " + entry.uid);
             it->setCheckState(1, entry.visible ? Qt::Checked : Qt::Unchecked);
         }
+        filterHierarchy();
     };
     QFormLayout* form = nullptr;
     auto group = [&](QString title) {
@@ -319,8 +323,29 @@ void Editor::remove(bool duplicate) {
             es.removeAt(i);
     refresh();
 }
+void Editor::filterHierarchy() {
+    QSignalBlocker guard(tree);
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+        auto item = tree->topLevelItem(i);
+        item->setHidden(!item->text(0).contains(filter->text(), Qt::CaseInsensitive) &&
+                        !item->data(0, Qt::UserRole).toString().contains(filter->text(), Qt::CaseInsensitive));
+    }
+}
+void Editor::filterAssets() {
+    QSignalBlocker guard(files);
+    for (int i = 0; i < files->count(); ++i) {
+        auto item = files->item(i);
+        auto path = project.assets.value(item->data(Qt::UserRole).toString());
+        item->setHidden(!path.contains(fileFilter->text(), Qt::CaseInsensitive) ||
+                        (fileType->currentText() != "All" &&
+                         item->data(Qt::UserRole + 1).toString() != fileType->currentText()));
+    }
+}
 void Editor::assets() {
     auto currentBrush = canvas->brush;
+    auto currentAsset = files->currentItem() ? files->currentItem()->data(Qt::UserRole).toString() : QString();
+    QSignalBlocker filesGuard(files);
+    QSignalBlocker paletteGuard(palette);
     files->clear();
     palette->clear();
     palette->addItem("Solid color", QString());
@@ -337,14 +362,23 @@ void Editor::assets() {
                 icon = QIcon(pix.scaled(48, 48, Qt::KeepAspectRatio, Qt::FastTransformation));
             palette->addItem(icon, file.fileName(), it.key());
         }
-        if (!it.value().contains(fileFilter->text(), Qt::CaseInsensitive))
-            continue;
+        QString type = QStringList{"png", "jpg", "jpeg", "bmp"}.contains(ext) ? "Images"
+                       : ext == "lua"                                     ? "Scripts"
+                       : ext == "dotgraph"                                ? "Visual Flow"
+                       : ext == "wav"                                     ? "Audio"
+                       : ext == "dotprefab"                               ? "Prefabs"
+                                                                          : "Other";
         auto item = new QListWidgetItem(icon, file.fileName(), files);
         item->setToolTip(it.value() + "\n" + it.key());
         item->setData(Qt::UserRole, it.key());
+        item->setData(Qt::UserRole + 1, type);
+        if (it.key() == currentAsset)
+            files->setCurrentItem(item);
     }
     palette->setCurrentIndex(qMax(0, palette->findData(currentBrush)));
+    canvas->brush = palette->currentData().toString();
     files->sortItems();
+    filterAssets();
 }
 void Editor::importFile(QString path) {
     if (world)

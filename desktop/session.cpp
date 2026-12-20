@@ -77,7 +77,11 @@ void Editor::play() {
     tree->setDisabled(true);
     commands["Pause"]->setEnabled(true);
     commands["Stop"]->setEnabled(true);
+    commands["Step tick"]->setEnabled(true);
+    commands["Play"]->setChecked(true);
+    commands["Pause"]->setChecked(false);
     commands["Play"]->setText("Restart");
+    commands["Play"]->setToolTip("Restart (F5)");
     for (auto g : graphs)
         g->trace.clear();
     canvas->setFocus();
@@ -91,6 +95,8 @@ void Editor::pause() {
     paused = !paused;
     world->pause(paused);
     commands["Pause"]->setText(paused ? "Resume" : "Pause");
+    commands["Pause"]->setChecked(paused);
+    commands["Pause"]->setToolTip(paused ? "Resume (F6)" : "Pause (F6)");
     if (paused)
         clock.stop();
     else {
@@ -128,8 +134,13 @@ void Editor::stop() {
     tree->setEnabled(true);
     commands["Pause"]->setEnabled(false);
     commands["Stop"]->setEnabled(false);
+    commands["Step tick"]->setEnabled(false);
+    commands["Play"]->setChecked(false);
+    commands["Pause"]->setChecked(false);
     commands["Pause"]->setText("Pause");
     commands["Play"]->setText("Play");
+    commands["Play"]->setToolTip("Play (F5)");
+    commands["Pause"]->setToolTip("Pause (F6)");
     canvas->update();
     refresh();
     logLine("Stopped");
