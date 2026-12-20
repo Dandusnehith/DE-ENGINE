@@ -44,6 +44,21 @@ int main(int argc, char** argv) {
                 }
             require(false, "Missing action: " + name);
         };
+        require(w.dockWidgetArea(w.findChild<QDockWidget*>("Project files")) == Qt::BottomDockWidgetArea,
+                "Project browser starts below scene");
+        auto workspacePicker = w.findChild<QComboBox*>("WorkspacePicker");
+        require(workspacePicker && workspacePicker->count() == 8, "Workspace selector");
+        invoke("Tilemap");
+        require(workspacePicker->currentText() == "Tilemap", "Workspace menu synchronizes selector");
+        require(w.findChild<QToolBar*>("Tile brush")->isVisible(), "Tilemap brush visible");
+        invoke("General");
+        require(!w.findChild<QToolBar*>("Tile brush")->isVisible(), "Brush hidden outside Tilemap");
+        for (auto a : w.findChildren<QAction*>()) {
+            if (a->text() == "Grid")
+                require(a->isChecked() == view->grid, "Grid action matches canvas");
+            if (a->text() == "Snap")
+                require(a->isChecked() == view->snap, "Snap action matches canvas");
+        }
         // Capture real workspace views without disclosing machine-specific paths in Console.
         for (auto title : {"Console", "Runtime", "Animation"})
             w.findChild<QDockWidget*>(title)->hide();

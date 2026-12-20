@@ -62,10 +62,10 @@ inline QPushButton* button(QString text, ushort code = 0, bool primary = false) 
 inline void theme(bool light = false) {
     qApp->setStyle("Fusion");
     QPalette p;
-    auto bg = light ? "#edf1f4" : "#1b2025", fg = light ? "#222934" : "#e1e7eb",
-         base = light ? "#fafbfc" : "#14181c", line = light ? "#ccd3da" : "#333c43",
-         muted = light ? "#576471" : "#a1afb9", surface = light ? "#e0e6eb" : "#252d33",
-         accent = light ? "#08765f" : "#65dfbc", sel = light ? "#b9e9dd" : "#20483f";
+    auto bg = light ? "#edf1f4" : "#282828", fg = light ? "#222934" : "#e3e3e3",
+         base = light ? "#fafbfc" : "#202020", line = light ? "#ccd3da" : "#414141",
+         muted = light ? "#576471" : "#acacac", surface = light ? "#e0e6eb" : "#333333",
+         accent = light ? "#185eaa" : "#80b7ef", sel = light ? "#c6ddf5" : "#304b68";
     p.setColor(QPalette::Window, QColor(bg));
     p.setColor(QPalette::WindowText, QColor(fg));
     p.setColor(QPalette::Base, QColor(base));
@@ -84,7 +84,7 @@ QToolTip {color:#edf6fc; background:#23262d; border:1px solid #49515f; padding:4
 QMainWindow::separator {background:%3;width:4px;height:4px}
 QMainWindow::separator:hover {background:%7}
 QSpinBox::up-button,QSpinBox::down-button,QDoubleSpinBox::up-button,QDoubleSpinBox::down-button {width:14px;background:%6;border:0}
-QToolBar {spacing:4px;padding:5px;border:0;border-bottom:1px solid %4;background:%1}
+QToolBar {spacing:3px;padding:4px;border:0;border-bottom:1px solid %4;background:%1}
 QToolBar::separator {width:1px;background:%4;margin:5px}
 QMenuBar {background:%3;padding:3px}
 QMenuBar::item {padding:4px 9px}
@@ -100,16 +100,16 @@ QPushButton#primary:hover {background:#98eed5}
 QPushButton#rail {text-align:left;border:0;padding:11px;}
 QPushButton#rail:!checked:!hover {background:transparent}
 QDockWidget {font-weight:600;color:%2}
-QDockWidget::title {background:%1;padding:9px 10px;border-bottom:1px solid %4}
+QDockWidget::title {background:%6;padding:6px 9px;border-bottom:1px solid %4}
 QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox,QPlainTextEdit {border:1px solid %4;border-radius:3px;padding:4px 6px;background:%3;selection-background-color:%8}
 QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QDoubleSpinBox:focus,QPlainTextEdit:focus {border-color:%7}
 QListView,QTreeView,QTableView,QScrollArea {outline:none;border:0;background:%1}
-QListView::item,QTreeView::item {padding:5px 3px}
+QListView::item,QTreeView::item {padding:3px 5px}
 QListView::item:hover,QTreeView::item:hover {background:%6}
 QListView::item:selected,QTreeView::item:selected,QTableView::item:selected {background:%8;color:%2}
 QHeaderView::section {background:%1;padding:7px;border:0;color:%5;border-bottom:1px solid %4;text-align:left}
 QTabWidget::pane {border:0}
-QTabBar::tab {border:0;background:%3;color:%5;padding:9px 14px;border-bottom:2px solid %3}
+QTabBar::tab {border:0;background:%3;color:%5;padding:6px 12px;border-bottom:2px solid %3}
 QTabBar::tab:selected {background:%1;color:%2;border-bottom-color:%7}
 QGroupBox {border:0;border-top:1px solid %4;margin-top:15px;padding-top:11px;font-weight:600}
 QGroupBox::title {subcontrol-origin:margin;left:9px;padding:0 5px;color:%7}

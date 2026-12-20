@@ -18,6 +18,7 @@ class Editor : public QMainWindow {
     QLineEdit* fileFilter = new QLineEdit;
     QToolBar *tools, *flowTools, *tileTools;
     QComboBox* palette = new QComboBox;
+    QComboBox* workspacePicker = new QComboBox;
     QMap<QString, FlowView*> graphs;
     QMap<QString, Code*> codes;
     QMap<QString, QDockWidget*> docks;

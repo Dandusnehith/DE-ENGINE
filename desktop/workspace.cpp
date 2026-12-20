@@ -24,6 +24,9 @@ Editor::Editor(Project p) : project(std::move(p)), canvas(new Canvas(project)) {
     QSettings settings;
     restoreGeometry(settings.value("geometry").toByteArray());
     workspace = settings.value("workspace", "General").toString();
+    if (workspacePicker->findText(workspace) < 0)
+        workspace = "General";
+    workspacePicker->setCurrentText(workspace);
     restoreState(settings.value("layout/" + workspace, layoutDefault).toByteArray());
     clock.setTimerType(Qt::PreciseTimer);
     clock.setInterval(16);
@@ -39,6 +42,8 @@ void Editor::panel(QString name, QWidget* body, Qt::DockWidgetArea area) {
 void Editor::buildUi() {
     setCentralWidget(tabs);
     tabs->setDocumentMode(true);
+    tabs->setElideMode(Qt::ElideRight);
+    tabs->setUsesScrollButtons(true);
     tabs->addTab(canvas, glyph(0xe81e), "Main   /   Scene");
     tabs->setTabsClosable(true);
     tabs->tabBar()->setTabButton(0, QTabBar::RightSide, nullptr);
@@ -58,6 +63,7 @@ void Editor::buildUi() {
         auto box = new QVBoxLayout(widget);
         box->setContentsMargins(7, 8, 7, 4);
         search->setClearButtonEnabled(true);
+        search->setAccessibleName("Search " + title.toLower());
         search->setPlaceholderText("Filter " + title.toLower());
         box->addWidget(search);
         box->addWidget(view);
@@ -65,6 +71,8 @@ void Editor::buildUi() {
     };
     tree->setHeaderHidden(true);
     tree->setRootIsDecorated(false);
+    tree->setUniformRowHeights(true);
+    tree->setAlternatingRowColors(true);
     tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
     tree->setColumnCount(2);
     tree->header()->setStretchLastSection(false);
@@ -72,6 +80,7 @@ void Editor::buildUi() {
     tree->setColumnWidth(1, 25);
     browse("Hierarchy", filter, tree);
     browse("Project files", fileFilter, files);
+    addDockWidget(Qt::BottomDockWidgetArea, docks["Project files"]);
     connect(filter, &QLineEdit::textChanged, this, [this](QString s) {
         for (int i = 0; i < tree->topLevelItemCount(); ++i) {
             auto item = tree->topLevelItem(i);
@@ -91,6 +100,8 @@ void Editor::buildUi() {
         if (col != 1 || world)
             return;
         int idx = tree->indexOfTopLevelItem(item);
+        if (idx < 0 || idx >= project.scene.entities.size())
+            return;
         checkpoint();
         project.scene.entities[idx].visible = item->checkState(1) == Qt::Checked;
         properties();
@@ -108,10 +119,11 @@ void Editor::buildUi() {
         view->setMinimumHeight(65);
     }
     panel("Console", console, Qt::BottomDockWidgetArea);
+    tabifyDockWidget(docks["Project files"], docks["Console"]);
     panel("Runtime", inspect, Qt::BottomDockWidgetArea);
     tabifyDockWidget(docks["Console"], docks["Runtime"]);
     setupTimeline();
-    docks["Console"]->raise();
+    docks["Project files"]->raise();
     setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
     setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
     statusBar()->addWidget(stats, 1);
@@ -125,8 +137,9 @@ void Editor::setupCommands() {
     auto bar = [&](QString title) {
         auto b = addToolBar(title);
         b->setObjectName(title);
+        b->setMovable(false);
         b->setIconSize({18, 18});
-        b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        b->setToolButtonStyle(Qt::ToolButtonIconOnly);
         return b;
     };
     tools = bar("Studio");
@@ -149,6 +162,7 @@ void Editor::setupCommands() {
         commands[title] = a;
         if (!shortcut.isEmpty())
             a->setShortcut(QKeySequence(shortcut));
+        a->setToolTip(shortcut.isEmpty() ? title : title + " (" + shortcut + ")");
         connect(a, &QAction::triggered, this, [fn] { attempt(fn); });
         if (toolbar)
             toolbar->addAction(a);
@@ -330,9 +344,20 @@ void Editor::setupCommands() {
                 pause();
             step();
         }
-    });
+    }, tools);
+    tools->addSeparator();
     action("Project", "Publish", "Ctrl+B", 0xe898, [this] { build(); }, tools);
-    action("Tools", "Commands…", "Ctrl+Shift+P", 0xe721, [this] { commandPalette(); });
+    auto spacer = new QWidget;
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    tools->addWidget(spacer);
+    action("Tools", "Commands…", "Ctrl+Shift+P", 0xe721, [this] { commandPalette(); }, tools);
+    workspacePicker->setObjectName("WorkspacePicker");
+    workspacePicker->setAccessibleName("Workspace layout");
+    workspacePicker->setToolTip("Switch workspace layout");
+    workspacePicker->addItems({"General", "Scene Design", "Visual Programming", "Code", "Animation",
+                               "Tilemap", "Debugging", "Audio"});
+    tools->addWidget(workspacePicker);
+    connect(workspacePicker, &QComboBox::textActivated, this, &Editor::changeWorkspace);
     action("Tools", "Tile brush", "Ctrl+T", 0xe80a, [this] {
         if (world)
             stop();
@@ -396,6 +421,7 @@ void Editor::setupCommands() {
         layouts->addAction(name, [this, name] { changeWorkspace(name); });
     action("Window", "Reset layout", "", 0, [this] {
         restoreState(layoutDefault);
+        tileTools->hide();
         flowTools->setVisible(graph());
     });
     action("Help", "User manual", "F1", 0xe8f1, manual);
@@ -415,13 +441,17 @@ void Editor::setupCommands() {
     }
     commands["Pause"]->setEnabled(false);
     commands["Stop"]->setEnabled(false);
+    commands["Grid"]->setChecked(canvas->grid);
+    commands["Snap"]->setChecked(canvas->snap);
 }
 void Editor::changeWorkspace(QString name) {
     QSettings settings;
     settings.setValue("layout/" + workspace, saveState());
     workspace = name;
+    workspacePicker->setCurrentText(name);
     auto state = settings.value("layout/" + name).toByteArray();
     restoreState(state.isEmpty() ? layoutDefault : state);
+    tileTools->hide();
     if (name == "Visual Programming" || name == "Code" || name == "Audio") {
         QString ext = name == "Code" ? ".lua" : name == "Audio" ? ".wav" : ".dotGraph";
         for (auto it = project.assets.begin(); it != project.assets.end(); ++it)
