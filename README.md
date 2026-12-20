@@ -8,7 +8,7 @@ DE ENGINE lets you build a level, script its behavior in Visual Flow graphs or L
 
 ## Version
 
-**0.3.0** — 23 editable game templates, 30 editor workflows, engine improvements, full testing, and publication.
+**0.4.0** — beginner-friendly Visual Flow recipes and node discovery, batch authoring, 24 Hub templates, and a verified side-by-side updater. See `docs/Release-0.4.md` and the website's Visual Flow tutorial.
 
 ## Game Templates
 

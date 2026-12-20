@@ -42,16 +42,16 @@ test('template search, genre intersection, count, empty state and reset', () => 
   const { ids, cards, form } = setup();
   const search = ids['template-search'], genre = ids['template-genre'];
   const count = ids['template-count'], empty = ids['template-empty'];
-  assert.equal(cards.length, 23);
+  assert.equal(cards.length, 24);
   assert.equal(form.hidden, false);
-  assert.equal(count.textContent, '23 of 23 templates');
+  assert.equal(count.textContent, '24 of 24 templates');
   assert.equal(genre.children.length, new Set(genre.children.map(o => o.value)).size);
   genre.value = 'Physics'; genre.events.change();
   assert.equal(cards.filter(c => !c.hidden).length, 4);
   search.value = '  MOON   fuel '; search.events.input();
-  assert.equal(count.textContent, '1 of 23 templates');
+  assert.equal(count.textContent, '1 of 24 templates');
   genre.value = 'Strategy'; genre.events.change();
-  assert.equal(count.textContent, '0 of 23 templates');
+  assert.equal(count.textContent, '0 of 24 templates');
   assert.equal(empty.hidden, false);
   let prevented = false;
   form.events.reset({ preventDefault() { prevented = true; } });
@@ -60,7 +60,7 @@ test('template search, genre intersection, count, empty state and reset', () => 
   assert.equal(empty.hidden, true);
   assert.ok(cards.every(c => !c.hidden));
   search.value = '<script>'; search.events.input();
-  assert.equal(count.textContent, '0 of 23 templates');
+  assert.equal(count.textContent, '0 of 24 templates');
   form.events.submit({ preventDefault() { prevented = true; } });
 });
 test('all four screenshot selectors update image, link, caption and pressed state', () => {

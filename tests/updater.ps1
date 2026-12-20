@@ -29,6 +29,10 @@ try {
     if (!(Test-Path "$result\complete.txt")) { throw 'Valid staged install failed' }
     $result2 = & $scriptPath -Installed $source
     if ($result2 -ne $result) { throw 'Existing verified release not reused' }
+    Set-Content -LiteralPath "$result\DOT ENGINE EDITOR.exe" -Value 'damaged fixture'
+    $rejected = $false
+    try { & $scriptPath -Installed $source } catch { $rejected = $true }
+    if (!$rejected) { throw 'Damaged cached installation accepted' }
     $asset.id = 124
     $asset.digest = 'sha256:' + ('0' * 64)
     $rejected = $false
@@ -47,5 +51,5 @@ try {
     try { & $scriptPath -Installed $source } catch { $rejected = $true }
     if (!$rejected) { throw 'Archive traversal accepted' }
     if (!(Test-Path "$source\DOT ENGINE HUB.exe")) { throw 'Original installation changed' }
-    Write-Output 'PASS: staged install, cached release, checksum and traversal rejection, original preserved'
+    Write-Output 'PASS: staged install, cached release, damaged cache/checksum/traversal rejection, original preserved'
 } finally { $env:LOCALAPPDATA = $originalLocal }

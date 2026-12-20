@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101316">
   <title>DE ENGINE — Native 2D game development for Windows</title>
-  <meta name="description" content="Build a 2D game in a native Windows editor. Wire gameplay in Visual Flow, write Lua, and export a standalone Windows build. Includes twenty-three complete game templates.">
+  <meta name="description" content="Build a 2D game in a native Windows editor. Wire gameplay in Visual Flow, write Lua, and export a standalone Windows build. Includes twenty-four complete game templates.">
   <link rel="icon" href="dot.png">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
@@ -17,7 +17,7 @@
     <div class="links">
       <a href="#workflow">Workflow</a>
       <a href="#games">Games</a>
-      <a href="guide.html">Docs</a>
+      <a href="visual-flow.html">Learn Visual Flow</a>
       <a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub <span aria-hidden="true">↗</span></a>
     </div>
     <a class="nav-download" href="#download">Download <span aria-hidden="true">↓</span></a>
@@ -26,11 +26,11 @@
     <section class="hero">
       <div class="wrap intro">
         <div class="copy">
-          <div class="eyebrow"><i></i>Native 2D engine &nbsp; / &nbsp; v0.3.0</div>
+          <div class="eyebrow"><i></i>Native 2D engine &nbsp; / &nbsp; v0.4.0</div>
           <h1>From first sprite<br>to <em>Windows&nbsp;.exe</em></h1>
           <p>Lay out a level, wire up movement in Visual Flow or Lua, then play and export from the same editor.</p>
           <div class="actions">
-            <a class="cta" href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.3.0/DE-ENGINE-Windows-x64-v0.3.0.zip">
+            <a class="cta" href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.4.0/DE-ENGINE-Windows-x64-updater.zip">
               <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor" aria-hidden="true"><path d="M0 0h8v8H0zm9 0h8v8H9zM0 9h8v8H0zm9 0h8v8H9z"/></svg>
               Download for Windows
             </a>
@@ -60,13 +60,13 @@
         <article><div class="index">02 &nbsp;/&nbsp; Behavior</div><h3>Connect pins or write Lua</h3><p>Start with the platformer in either language. Set a breakpoint on the jump branch, or change the jump velocity in the Lua editor and replay.</p></article>
         <article><div class="index">03 &nbsp;/&nbsp; Runtime</div><h3>Export a game folder</h3><p>Press Ctrl+B to package the player, project data and libraries. Share the whole output folder. Players don't need the Editor or a compiler.</p></article>
       </div>
-      <a class="textlink" href="Manual.html">Build your first movement graph <span aria-hidden="true">→</span></a>
+      <a class="textlink" href="visual-flow.html">Build your first movement graph <span aria-hidden="true">→</span></a>
     </section>
     <section class="games" id="games">
       <div class="wrap">
-        <div class="eyebrow">Playable templates &nbsp;/&nbsp; v0.3.0</div>
+        <div class="eyebrow">Playable templates &nbsp;/&nbsp; v0.4.0</div>
         <h2 id="templates-heading">Start with a working game.</h2>
-        <p class="section-summary">Twenty-three included projects with original art, music, levels and commented Lua. Open a template in the Hub, press F5 to play, then inspect and change how it works.</p>
+        <p class="section-summary">Twenty-four included projects with original art, music, levels and commented Lua. Open a template in the Hub, press F5 to play, then inspect and change how it works.</p>
         <form class="template-tools" role="search" aria-label="Find a game template" hidden>
           <div class="search-field">
             <label for="template-search">Search templates</label>
@@ -79,11 +79,18 @@
           <button class="reset-filters" type="reset">Clear filters</button>
         </form>
         <div class="library-meta">
-          <p id="template-count" role="status" aria-live="polite" aria-atomic="true">23 templates</p>
+          <p id="template-count" role="status" aria-live="polite" aria-atomic="true">24 templates</p>
           <a class="textlink" href="https://github.com/Dandusnehith/DE-ENGINE/tree/main/templates">Browse source <span aria-hidden="true">↗</span></a>
         </div>
         <p id="template-empty" class="empty-state" hidden>No templates match these filters. Try another keyword or clear the filters to see all projects.</p>
         <div class="cards" id="template-list" aria-labelledby="templates-heading">
+          <article>
+            <img src="library/beacon-dash.webp" width="320" height="180" alt="Beacon Dash: lights and moving obstacles">
+            <h3>Beacon Dash</h3>
+            <p class="genre">Arcade</p>
+            <p>Collect ten lights in 45 seconds while dodging moving bars.</p>
+            <a class="textlink" href="https://github.com/Dandusnehith/DE-ENGINE/tree/main/templates/Beacon%20Dash">Open project <span aria-hidden="true">→</span></a>
+          </article>
           <article>
             <img src="library/chalk-courier.webp" width="320" height="180" alt="Chalk Courier cover">
             <h3>Chalk Courier</h3>
@@ -249,13 +256,13 @@
       </div>
     </section>
     <section class="download" id="download"><div class="wrap">
-      <div><div class="eyebrow">Windows release &nbsp;/&nbsp; 0.3.0</div><h2>DE ENGINE for Windows</h2>
+      <div><div class="eyebrow">Windows release &nbsp;/&nbsp; 0.4.0</div><h2>DE ENGINE for Windows</h2>
         <p>Extract the ZIP and open <code>DOT ENGINE HUB.exe</code>.<br>Choose a folder outside the app for your projects.</p>
-        <a class="textlink" href="https://github.com/Dandusnehith/DE-ENGINE/releases/tag/v0.3.0">Release notes and checksums <span aria-hidden="true">↗</span></a>
+        <a class="textlink" href="https://github.com/Dandusnehith/DE-ENGINE/releases/tag/v0.4.0">Release notes and checksums <span aria-hidden="true">↗</span></a>
       </div>
-      <a class="cta" href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.3.0/DE-ENGINE-Windows-x64-v0.3.0.zip">Download ZIP · x64 <span aria-hidden="true">↓</span></a>
+      <a class="cta" href="https://github.com/Dandusnehith/DE-ENGINE/releases/download/v0.4.0/DE-ENGINE-Windows-x64-updater.zip">Download ZIP · x64 <span aria-hidden="true">↓</span></a>
     </div></section>
   </main>
-  <footer class="wrap"><span>Dandusnehith &nbsp; / &nbsp; DS_DEX_DEV Studios</span><div class="links"><a href="guide.html">Documentation</a><a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub</a><a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/LICENSES.md">Licenses</a><span>v0.3.0</span></div></footer>
+  <footer class="wrap"><span>Dandusnehith &nbsp; / &nbsp; DS_DEX_DEV Studios</span><div class="links"><a href="guide.html">Documentation</a><a href="https://github.com/Dandusnehith/DE-ENGINE">GitHub</a><a href="https://github.com/Dandusnehith/DE-ENGINE/blob/main/LICENSES.md">Licenses</a><span>v0.4.0</span></div></footer>
 </body>
 </html>

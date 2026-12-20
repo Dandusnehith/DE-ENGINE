@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$Build,
     [Parameter(Mandatory=$true)][string]$Destination,
-    [Parameter(Mandatory=$true)][string]$Licenses
+    [Parameter(Mandatory=$true)][string]$Licenses,
+    [string]$Version = 'development'
 )
 $ErrorActionPreference = 'Stop'
 $bin = Join-Path $Build 'bin'
@@ -16,9 +17,13 @@ if (!(Test-Path -LiteralPath (Join-Path $Licenses 'Qt-LGPL.txt'))) {
     throw 'Supply the complete third-party Licenses directory from a packaged build.'
 }
 if (Test-Path -LiteralPath $Destination) {
-    throw 'Destination already exists. Choose a new folder to preserve existing builds and projects.'
+    if (!(Test-Path -LiteralPath $Destination -PathType Container) -or
+        @(Get-ChildItem -LiteralPath $Destination -Force).Count -gt 0) {
+        throw 'Destination is not an empty folder. Choose a new folder to preserve existing builds and projects.'
+    }
+} else {
+    New-Item -ItemType Directory -Path $Destination | Out-Null
 }
-New-Item -ItemType Directory -Path $Destination | Out-Null
 foreach ($name in $files) { Copy-Item -LiteralPath (Join-Path $bin $name) -Destination $Destination }
 foreach ($name in $directories) {
     Copy-Item -LiteralPath (Join-Path $bin $name) -Destination $Destination -Recurse
@@ -44,4 +49,5 @@ Save your projects outside this application folder.
 This is a development build, not a new numbered public release.
 BUILD-MANIFEST.csv records the copied files and SHA-256 checksums.
 '@ | Set-Content -LiteralPath (Join-Path $Destination 'START-HERE.txt')
+Set-Content -LiteralPath (Join-Path $Destination 'BUILD-VERSION.txt') -Value $Version
 Write-Output "Verified runnable bundle copied to $Destination"

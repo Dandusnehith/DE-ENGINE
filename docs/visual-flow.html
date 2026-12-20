@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Flow for beginners — DE ENGINE</title><link rel="stylesheet" href="site.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap" aria-label="Main"><a class="wordmark" href="index.html">DE ENGINE</a><div class="links"><a href="guide.html">Manual</a><a href="index.html#download">Download 0.4.0</a></div></nav></header>
+<main id="main" class="wrap guide">
+<div class="eyebrow">Visual Flow / First steps</div><h1>Make it move.<br>No code to type.</h1>
+<p>Visual Flow is a set of connected instructions attached to an object. Start with a working behavior, play it, then change one value at a time.</p>
+<h2>1. Open a safe starting project</h2><p>Create a copy of the Platformer starter from the Hub. Select the player in Hierarchy. In the Inspector, find Behavior and choose <strong>Edit or create graph</strong>. The player's Flow graph opens as a tab.</p>
+<h2>2. Choose a ready-wired behavior</h2><p>In the Visual Flow toolbar, choose <strong>Starter behaviors…</strong>. Select <strong>Platformer movement and jump</strong>, then Use this behavior. This replaces the open graph; Ctrl+Z restores the previous one.</p>
+<p>Movement requires a Dynamic body and a Box collider on the player. Jumping also needs a solid floor. Recipes do not silently change scene settings.</p>
+<h2>3. Read the graph from left to right</h2><ul><li><strong>Update:</strong> starts the instructions 60 times per second.</li><li><strong>Axis:</strong> reads Left and Right as −1, 0, or +1.</li><li><strong>Multiply:</strong> multiplies that direction by speed.</li><li><strong>Set velocity X:</strong> applies horizontal speed.</li><li><strong>Branch:</strong> jumps only when Space was pressed and the player is on the ground.</li></ul>
+<p>White wires show action order. Colored wires carry numbers or true/false answers. Connect an output on the right to a matching input on the left. Right-click a pin to disconnect it.</p>
+<h2>4. Change speed and test</h2><p>Double-click Multiply. Change <strong>B</strong> from 170 to 240, then Apply. Press F5 to play. Use Left/Right to move and Space to jump. Shift+F5 stops and returns to editing. Ctrl+S saves.</p>
+<p>A wired input reads its wire instead of a constant. Its constant control is disabled to make this clear. Negative Y speed moves upward.</p>
+<h2>5. Add a collectible</h2><p>Create a separate collectible object and graph. Choose the collectible starter behavior. Give it a Box or Circle collider and enable Sensor. Give the player the tag <code>Player</code>. Touching the item adds one point and removes it in Play mode. A HUD text object containing <code>Score {score}</code> displays the score.</p>
+<h2>Find nodes by what you want to do</h2><p>Choose New node or right-click empty graph space. Search phrases such as <code>horizontal speed</code> or <code>key</code>, or filter by category. Select a node to read its explanation before adding it.</p>
+<h2>If something does not work</h2><ul><li>Use <strong>Check graph</strong> to validate connections. This does not guarantee the scene is configured correctly.</li><li>No movement? Check that the graph is assigned to the intended object and the body is Dynamic.</li><li>No jump? Check floor collisions and the Grounded input.</li><li>No points? Check the Sensor setting and the player's exact tag.</li><li>Use a Log node and the Console to inspect values.</li></ul>
+</main><footer class="wrap"><span>DE ENGINE 0.4.0 — Native 2D authoring</span><a href="index.html">Back to DE ENGINE</a></footer></body></html>

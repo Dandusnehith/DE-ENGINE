@@ -1,0 +1,16 @@
+# DE ENGINE 0.4.0 — Visual Flow first steps
+
+## Added
+- Three validated, ready-wired behavior recipes: left/right movement, grounded platformer jumping, and tagged collectibles.
+- Node browser category filters, multi-word purpose search, descriptions, explicit Add button, and no-results feedback.
+- Plain-language guidance in node editing; wired constants are disabled instead of appearing editable.
+- Graph validation command and a beginner tutorial at `visual-flow.html`.
+- Updater rechecks cached installation manifests and rejects damaged cached files. Offline launch suppresses late update callbacks.
+
+## Update and installation
+Extract the complete `DE-ENGINE-Windows-x64-updater.zip` and open `DOT ENGINE HUB.exe`. The updater checks published releases, not source commits. Old updater-enabled 0.3.0 installations discover this release automatically.
+
+Updates remain side-by-side; old installations and project folders are never deleted. Keep projects outside application folders. Use the offline launch button if the network is unavailable. Checksums verify release/download consistency, not an independent publisher signature.
+
+## Scope
+The engine stays 2D. Recipes replace the current graph with undo support and do not automatically change scene physics settings. Connection validation is not a proof that gameplay is correct. Test your own projects before distribution.

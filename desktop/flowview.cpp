@@ -1,4 +1,5 @@
 #include "flowview.h"
+#include "flowhelp.h"
 namespace studio {
 namespace {
 QColor ink(QString type) {
@@ -287,6 +288,9 @@ void FlowView::edit(int i) {
     d.setWindowTitle(n.op);
     QFormLayout form(&d);
     d.setMinimumWidth(330);
+    auto explanation = label(flowHelp(n.op));
+    explanation->setWordWrap(true);
+    form.addRow(explanation);
     QLineEdit field(n.param);
     if (!t.field.isEmpty())
         form.addRow(t.field, &field);
@@ -301,6 +305,10 @@ void FlowView::edit(int i) {
     };
     setup(a, t.a, n.va, "A");
     setup(b, t.b, n.vb, "B");
+    a.setEnabled(n.a < 0);
+    b.setEnabled(n.b < 0);
+    if (n.a >= 0 || n.b >= 0)
+        form.addRow(label("Connected inputs use their wire, not the constant shown here."));
     QCheckBox bp("Pause after this tick");
     bp.setChecked(n.breakpoint);
     form.addRow(&bp);
@@ -355,29 +363,64 @@ void FlowView::duplicate() {
 void FlowView::add(QPointF point) {
     QDialog dialog(this);
     dialog.setWindowTitle("DE Visual Flow   /   Add node");
-    dialog.resize(370, 460);
+    dialog.setObjectName("FlowNodeBrowser");
+    dialog.resize(560, 640);
     QVBoxLayout layout(&dialog);
     QLineEdit query;
-    query.setPlaceholderText("Find a node or category");
+    query.setObjectName("FlowNodeSearch");
+    query.setAccessibleName("Search nodes by purpose");
+    query.setPlaceholderText("Search a purpose: move, jump, score, key…");
     layout.addWidget(&query);
+    QComboBox category;
+    category.setObjectName("FlowNodeCategory");
+    category.addItem("All categories");
+    QStringList groups;
+    for (auto type : library())
+        if (!groups.contains(type.group)) groups.append(type.group);
+    groups.sort();
+    category.addItems(groups);
+    layout.addWidget(&category);
     QListWidget list;
+    list.setObjectName("FlowNodeResults");
     layout.addWidget(&list);
+    QLabel description;
+    description.setWordWrap(true);
+    description.setMinimumHeight(90);
+    layout.addWidget(&description);
+    QPushButton insert("Add selected node");
+    layout.addWidget(&insert);
     for (auto it = library().cbegin(); it != library().cend(); ++it) {
         auto item = new QListWidgetItem(it->group + "    /    " + it.key(), &list);
         item->setData(Qt::UserRole, it.key());
     }
     list.sortItems();
     list.setCurrentRow(0);
-    connect(&query, &QLineEdit::textChanged, &dialog, [&](QString s) {
+    auto filter = [&] {
         list.setCurrentRow(-1);
         for (int i = 0; i < list.count(); ++i) {
             auto item = list.item(i);
-            item->setHidden(!item->text().contains(s, Qt::CaseInsensitive));
+            auto op = item->data(Qt::UserRole).toString();
+            auto text = item->text() + " " + flowHelp(op);
+            bool matches = true;
+            for (auto word : query.text().simplified().split(' ', Qt::SkipEmptyParts))
+                matches = matches && text.contains(word, Qt::CaseInsensitive);
+            item->setHidden(!matches || (category.currentIndex() > 0 && library()[op].group != category.currentText()));
             if (!item->isHidden() && !list.currentItem())
                 list.setCurrentRow(i);
         }
+        insert.setEnabled(list.currentItem() != nullptr);
+        if (!list.currentItem()) description.setText("No matching nodes. Try a shorter search or All categories.");
+    };
+    connect(&query, &QLineEdit::textChanged, &dialog, filter);
+    connect(&category, &QComboBox::currentIndexChanged, &dialog, filter);
+    connect(&list, &QListWidget::currentItemChanged, &dialog, [&](QListWidgetItem* item) {
+        if (item) description.setText(flowHelp(item->data(Qt::UserRole).toString()));
     });
-    connect(&query, &QLineEdit::returnPressed, &dialog, &QDialog::accept);
+    filter();
+    query.setFocus();
+    auto accept = [&] { if (list.currentItem()) dialog.accept(); };
+    connect(&insert, &QPushButton::clicked, &dialog, accept);
+    connect(&query, &QLineEdit::returnPressed, &dialog, accept);
     connect(&list, &QListWidget::itemActivated, &dialog, &QDialog::accept);
     if (dialog.exec() && list.currentItem()) {
         record();
@@ -387,6 +430,44 @@ void FlowView::add(QPointF point) {
         graph.nodes.append(n);
         selected = graph.nodes.size() - 1;
         update();
+    }
+}
+void FlowView::recipes() {
+    QDialog dialog(this);
+    dialog.setObjectName("FlowRecipes");
+    dialog.setWindowTitle("Start with a working behavior");
+    QVBoxLayout layout(&dialog);
+    QComboBox choice;
+    choice.setObjectName("FlowRecipeChoice");
+    choice.addItems({"Move left and right", "Platformer movement and jump", "Collect an item for points"});
+    layout.addWidget(&choice);
+    QLabel help;
+    help.setWordWrap(true);
+    help.setMinimumWidth(440);
+    layout.addWidget(&help);
+    auto explain = [&] {
+        help.setText(choice.currentIndex() == 2
+            ? "Attach this graph to the collectible. Set its Collider to Box or Circle and enable Sensor. Give the player the tag Player. Touching the item adds one point and removes the item."
+            : "Attach this graph to your player. Set Rigidbody to Dynamic and Collider to Box. Left/Right arrows move. The jump recipe also uses Space and requires a solid floor. Double-click Multiply to change speed (B). Negative Y moves upward.");
+    };
+    connect(&choice, &QComboBox::currentIndexChanged, &dialog, explain);
+    explain();
+    QLabel warning("This replaces the current graph. Undo restores it. No scene settings are changed automatically.");
+    warning.setWordWrap(true);
+    layout.addWidget(&warning);
+    QDialogButtonBox buttons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    buttons.button(QDialogButtonBox::Ok)->setText("Use this behavior");
+    layout.addWidget(&buttons);
+    connect(&buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(&buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec()) {
+        auto candidate = flowRecipe(choice.currentIndex());
+        record();
+        graph = candidate;
+        active.reset();
+        selected = -1;
+        trace.clear();
+        fit();
     }
 }
 } // namespace studio
