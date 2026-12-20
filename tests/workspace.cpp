@@ -216,6 +216,32 @@ int main(int argc, char** argv) {
             if (a->text() == "Restart")
                 require(a->isChecked(), "Playback button indicates running state");
         invoke("Pause");
+        bool palettePassed = false;
+        QTimer::singleShot(0, &w, [&] {
+            auto dialog = w.findChild<QDialog*>("CommandPalette");
+            if (!dialog)
+                return;
+            auto query = dialog->findChild<QLineEdit*>("CommandSearch");
+            auto results = dialog->findChild<QListWidget*>("CommandResults");
+            if (!query || !results) {
+                dialog->reject();
+                return;
+            }
+            query->setText("no-such-command-xyz");
+            bool empty = results->count() == 0;
+            QTest::keyClick(query, Qt::Key_Return);
+            bool stayedOpen = dialog->isVisible();
+            query->setText("resume F6");
+            palettePassed = empty && stayedOpen && results->count() == 1 &&
+                            results->item(0)->data(Qt::UserRole).toString() == "Pause";
+            if (palettePassed)
+                QTest::keyClick(query, Qt::Key_Return);
+            else
+                dialog->reject();
+        });
+        invoke("Commands…");
+        require(palettePassed, "Palette empty state, multi-word shortcut search and stable command ID");
+        invoke("Pause");
         int tick = view->game->ticks;
         invoke("Step tick");
         require(view->game->ticks == tick + 1, "Pause and step");

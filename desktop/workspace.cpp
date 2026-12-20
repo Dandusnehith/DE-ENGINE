@@ -526,28 +526,52 @@ void Editor::changeWorkspace(QString name) {
 void Editor::commandPalette() {
     QDialog dialog(this);
     dialog.setWindowTitle("Commands");
+    dialog.setObjectName("CommandPalette");
     dialog.resize(420, 480);
     QVBoxLayout v(&dialog);
     QLineEdit q;
-    q.setPlaceholderText("Type a command");
+    q.setObjectName("CommandSearch");
+    q.setAccessibleName("Search commands");
+    q.setPlaceholderText("Search commands or shortcuts");
     QListWidget l;
+    l.setObjectName("CommandResults");
+    l.setAccessibleName("Matching commands");
+    QLabel count;
+    count.setObjectName("CommandCount");
     v.addWidget(&q);
     v.addWidget(&l);
+    v.addWidget(&count);
     auto fill = [&] {
         l.clear();
-        for (auto a : commands)
-            if (a->isEnabled() && a->text().contains(q.text(), Qt::CaseInsensitive)) {
+        auto words = q.text().simplified().split(' ', Qt::SkipEmptyParts);
+        for (auto command = commands.cbegin(); command != commands.cend(); ++command) {
+            auto a = command.value();
+            auto searchable = a->text() + " " + a->shortcut().toString();
+            bool matches = std::all_of(words.cbegin(), words.cend(), [&](const QString& word) {
+                return searchable.contains(word, Qt::CaseInsensitive);
+            });
+            if (a->isEnabled() && matches) {
                 auto it =
                     new QListWidgetItem(a->icon(), a->text() + "     " + a->shortcut().toString(), &l);
-                it->setData(Qt::UserRole, a->text());
+                it->setData(Qt::UserRole, command.key());
             }
+        }
+        count.setText(l.count() ? QString("%1 commands · Enter to run · Esc to close").arg(l.count())
+                               : "No matching commands. Try another name or shortcut.");
         l.setCurrentRow(0);
     };
     fill();
     connect(&q, &QLineEdit::textChanged, &dialog, fill);
-    connect(&q, &QLineEdit::returnPressed, &dialog, &QDialog::accept);
+    connect(&q, &QLineEdit::returnPressed, &dialog, [&] {
+        if (l.currentItem())
+            dialog.accept();
+    });
     connect(&l, &QListWidget::itemActivated, &dialog, &QDialog::accept);
-    if (dialog.exec() && l.currentItem())
-        commands[l.currentItem()->data(Qt::UserRole).toString()]->trigger();
+    q.setFocus();
+    if (dialog.exec() && l.currentItem()) {
+        auto action = commands.value(l.currentItem()->data(Qt::UserRole).toString());
+        if (action && action->isEnabled())
+            action->trigger();
+    }
 }
 } // namespace studio
