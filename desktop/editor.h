@@ -16,8 +16,10 @@ class Editor : public QMainWindow {
     QLabel* position = label("");
     QLineEdit* filter = new QLineEdit;
     QLineEdit* fileFilter = new QLineEdit;
+    QComboBox* fileType = new QComboBox;
     QToolBar *tools, *flowTools, *tileTools;
     QComboBox* palette = new QComboBox;
+    QComboBox* workspacePicker = new QComboBox;
     QMap<QString, FlowView*> graphs;
     QMap<QString, Code*> codes;
     QMap<QString, QDockWidget*> docks;
@@ -58,6 +60,8 @@ class Editor : public QMainWindow {
     void selection();
     void properties();
     void assets();
+    void filterAssets();
+    void filterHierarchy();
     void importFile(QString path = {});
     void openAsset(QString key);
     void newAsset(bool flow);

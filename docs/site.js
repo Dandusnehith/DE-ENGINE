@@ -17,3 +17,48 @@ for (const button of selector) {
     document.getElementById("caption").textContent = `Sunfall Relay · ${caption}`;
   });
 }
+
+// Progressive enhancement: all projects remain available without JavaScript.
+const templateTools = document.querySelector(".template-tools");
+if (templateTools) {
+  const search = document.getElementById("template-search");
+  const genre = document.getElementById("template-genre");
+  const count = document.getElementById("template-count");
+  const empty = document.getElementById("template-empty");
+  const normalize = value => value.toLocaleLowerCase("en").trim().replace(/\s+/g, " ");
+  const templates = Array.from(document.querySelectorAll("#template-list article"), card => ({
+    card,
+    genre: card.querySelector(".genre").textContent.trim(),
+    text: normalize(Array.from(card.querySelectorAll("h3, p"), node => node.textContent).join(" "))
+  }));
+  for (const name of [...new Set(templates.map(template => template.genre))].sort()) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    genre.append(option);
+  }
+  function filterTemplates() {
+    const words = normalize(search.value).split(" ").filter(Boolean);
+    let visible = 0;
+    for (const template of templates) {
+      const matches = (!genre.value || template.genre === genre.value)
+        && words.every(word => template.text.includes(word));
+      template.card.hidden = !matches;
+      if (matches) visible++;
+    }
+    count.textContent = `${visible} of ${templates.length} templates`;
+    empty.hidden = visible !== 0;
+  }
+  search.addEventListener("input", filterTemplates);
+  genre.addEventListener("change", filterTemplates);
+  templateTools.addEventListener("submit", event => event.preventDefault());
+  templateTools.addEventListener("reset", event => {
+    event.preventDefault();
+    search.value = "";
+    genre.value = "";
+    filterTemplates();
+    search.focus();
+  });
+  filterTemplates();
+  templateTools.hidden = false;
+}
