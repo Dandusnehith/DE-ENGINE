@@ -422,7 +422,19 @@ void Editor::setupCommands() {
         },
         flowTools);
     flowTools->addWidget(label(
-        "    Click pins to link   /   Right-click to detach   /   Double-click to edit", "color:#90a1b3"));
+        "    White wires: action order   /   Colored wires: values   /   Double-click: edit", "color:#90a1b3"));
+    action("Tools", "Starter behaviors…", "", 0xe710, [this] {
+        if (graph()) graph()->recipes();
+    }, flowTools);
+    action("Help", "Visual Flow first steps", "", 0xe8f1, [] {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(resources() + "/visual-flow.html"));
+    }, flowTools);
+    action("Tools", "Check graph", "", 0xe73e, [this] {
+        if (graph()) {
+            graph()->graph.validate();
+            statusBar()->showMessage("Graph connections are valid. Check scene body/collider settings, then press F5 to test.", 6000);
+        }
+    }, flowTools);
     tileTools->addWidget(label("  Tile  "));
     tileTools->addWidget(palette);
     connect(palette, &QComboBox::currentIndexChanged, this,
@@ -470,7 +482,7 @@ void Editor::setupCommands() {
     action("Help", "User manual", "F1", 0xe8f1, manual);
     action("Help", "About DOT ENGINE", "", 0, [this] {
         QMessageBox::about(this, "DOT ENGINE",
-                           "DOT ENGINE 0.3.0   /   Windows x64\nDandusnehith   ·   DS_DEX_DEV Studios\nQt "
+                           "DOT ENGINE 0.4.0   /   Windows x64\nDandusnehith   ·   DS_DEX_DEV Studios\nQt "
                            "6.12.1   ·   SDL 3.2.28   ·   Box2D 2.4.1   ·   Lua 5.4.8");
     });
     for (auto view : {static_cast<QWidget*>(tree), static_cast<QWidget*>(files)}) {

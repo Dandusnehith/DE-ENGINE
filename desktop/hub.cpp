@@ -349,12 +349,12 @@ class Hub : public QMainWindow {
             for (auto& f : {"DOT ENGINE EDITOR.exe", "SDL3.dll",
                             "Resources/Templates/Platformer/Settings/assets.json", "Player/Player.exe"})
                 info << QString(QFileInfo::exists(home() + "/" + f) ? "Installed   " : "Missing   ") + f;
-            QMessageBox::information(this, "DOT ENGINE   /   0.3.0",
+            QMessageBox::information(this, "DOT ENGINE   /   0.4.0",
                                      home() + "\n\n" + info.join('\n') +
                                          "\n\nDandusnehith   ·   DS_DEX_DEV Studios");
         });
         rail->addSpacing(10);
-        rail->addWidget(label("    WORKSHOP   /   0.3.0", "color:#8593a6;font-size:12px"));
+        rail->addWidget(label("    WORKSHOP   /   0.4.0", "color:#8593a6;font-size:12px"));
         auto body = new QVBoxLayout;
         shell->addLayout(body, 1);
         body->setContentsMargins(30, 32, 30, 24);

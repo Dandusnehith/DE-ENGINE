@@ -1,6 +1,24 @@
 param([Parameter(Mandatory=$true)][string]$Installed)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+function Test-Bundle([string]$Directory) {
+    foreach ($name in @('DOT ENGINE HUB.exe','DOT ENGINE EDITOR.exe','DOT ENGINE UPDATER.exe','Qt6Core.dll','Resources\update.ps1','BUILD-MANIFEST.csv')) {
+        if (!(Test-Path -LiteralPath (Join-Path $Directory $name) -PathType Leaf)) { throw "Incomplete bundle: $name" }
+    }
+    $entries = @(Import-Csv -LiteralPath "$Directory\BUILD-MANIFEST.csv")
+    if ($entries.Count -lt 5) { throw 'Incomplete manifest.' }
+    $seen = @{}
+    foreach ($entry in $entries) {
+        $name = $entry.Path.Replace('\','/')
+        if (!$name -or $name.StartsWith('/') -or $name.Contains(':') -or $name.Split('/') -contains '..' -or $seen.ContainsKey($name)) { throw 'Unsafe or duplicate manifest path.' }
+        if ($entry.SHA256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid manifest checksum.' }
+        $seen[$name] = $true
+        if ((Get-FileHash -LiteralPath (Join-Path $Directory $entry.Path)).Hash -ne $entry.SHA256) { throw "Installed checksum mismatch: $name" }
+    }
+    foreach ($name in @('DOT ENGINE HUB.exe','DOT ENGINE EDITOR.exe','DOT ENGINE UPDATER.exe','Qt6Core.dll','Resources/update.ps1')) {
+        if (!$seen.ContainsKey($name)) { throw "Manifest omits required file: $name" }
+    }
+}
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $release = Invoke-RestMethod 'https://api.github.com/repos/Dandusnehith/DE-ENGINE/releases/latest' -Headers @{'User-Agent'='DE-ENGINE-Updater'} -TimeoutSec 20
 $asset = @($release.assets | Where-Object { $_.name -eq 'DE-ENGINE-Windows-x64-updater.zip' -and $_.state -eq 'uploaded' })
@@ -12,6 +30,8 @@ if ($asset.browser_download_url -notmatch '^https://github\.com/Dandusnehith/DE-
 $root = Join-Path $env:LOCALAPPDATA 'DE ENGINE\Updates'
 $target = Join-Path $root ([string][long]$asset.id)
 if ((Test-Path "$target\complete.txt") -and (Test-Path "$target\DOT ENGINE HUB.exe")) {
+    if ((Get-Content -LiteralPath "$target\complete.txt" -Raw).Trim() -ne $hash) { throw 'Cached release identity mismatch.' }
+    Test-Bundle $target
     Write-Output $target; exit 0
 }
 New-Item -ItemType Directory -Force $root | Out-Null
@@ -34,14 +54,7 @@ try {
 } finally { $archive.Dispose() }
 $bundle = Join-Path $stage 'bundle'
 Expand-Archive -LiteralPath $zip -DestinationPath $bundle
-foreach ($name in @('DOT ENGINE HUB.exe','DOT ENGINE EDITOR.exe','DOT ENGINE UPDATER.exe','Qt6Core.dll','Resources\update.ps1','BUILD-MANIFEST.csv')) {
-    if (!(Test-Path -LiteralPath (Join-Path $bundle $name) -PathType Leaf)) { throw "Incomplete bundle: $name" }
-}
-foreach ($entry in Import-Csv -LiteralPath "$bundle\BUILD-MANIFEST.csv") {
-    $name = $entry.Path.Replace('\','/')
-    if ($name.StartsWith('/') -or $name.Contains(':') -or $name.Split('/') -contains '..') { throw 'Unsafe manifest path.' }
-    if ((Get-FileHash -LiteralPath (Join-Path $bundle $entry.Path)).Hash -ne $entry.SHA256) { throw "Installed checksum mismatch: $name" }
-}
+Test-Bundle $bundle
 # Never overwrite an incomplete destination or delete the previous installation.
 if (Test-Path -LiteralPath $target) { throw 'An incomplete installation exists; use the installed Hub.' }
 Move-Item -LiteralPath $bundle -Destination $target

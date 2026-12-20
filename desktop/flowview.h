@@ -42,6 +42,7 @@ class FlowView : public QWidget {
     void erase();
     void duplicate();
     void add(QPointF point = {});
+    void recipes();
     void toggle();
     void fit();
 };
