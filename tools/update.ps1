@@ -20,7 +20,8 @@ function Test-Bundle([string]$Directory) {
     }
 }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$release = Invoke-RestMethod 'https://api.github.com/repos/Dandusnehith/DE-ENGINE/releases/latest' -Headers @{'User-Agent'='DE-ENGINE-Updater'} -TimeoutSec 20
+$check = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+$release = Invoke-RestMethod "https://api.github.com/repos/Dandusnehith/DE-ENGINE/releases/latest?check=$check" -Headers @{'User-Agent'='DE-ENGINE-Updater';'Cache-Control'='no-cache'} -TimeoutSec 20
 $asset = @($release.assets | Where-Object { $_.name -eq 'DE-ENGINE-Windows-x64-updater.zip' -and $_.state -eq 'uploaded' })
 if ($asset.Count -ne 1) { Write-Output $Installed; exit 0 }
 $asset = $asset[0]
