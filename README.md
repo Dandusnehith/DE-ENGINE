@@ -1,4 +1,4 @@
-# DE ENGINE
+# 𝘿𝙀 𝙀𝙉𝙂𝙄𝙉𝙀
 
 A native 2D game editor and runtime for Windows, built with C++20, Qt 6.12.1, SDL 3.2, Box2D, and Lua 5.4.
 
