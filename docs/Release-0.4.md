@@ -1,5 +1,8 @@
 # DE ENGINE 0.4.0 — Visual Flow first steps
 
+## Updater launcher fix
+The updater now opens the installed Hub automatically when checking fails or times out, and records the reason in its session log. It uses the Windows system PowerShell path rather than relying on PATH. A real missing-script failure was tested and successfully opened the installed Hub. Source-only changes and unrelated release attachments do not install anything: publish a new compatible build ZIP to deliver an application update.
+
 ## Added
 - Three validated, ready-wired behavior recipes: left/right movement, grounded platformer jumping, and tagged collectibles.
 - Node browser category filters, multi-word purpose search, descriptions, explicit Add button, and no-results feedback.

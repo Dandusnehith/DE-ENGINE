@@ -13,6 +13,7 @@ int main(int argc, char** argv) {
     QPushButton offline("Open installed Hub without updating");
     layout.addWidget(&offline);
     QProcess process;
+    process.setWorkingDirectory(home());
     bool leaving = false;
     QTimer timeout;
     timeout.setSingleShot(true);
@@ -21,6 +22,16 @@ int main(int argc, char** argv) {
             app.quit();
         else
             status.setText("Unable to launch the Hub. Keep the complete application folder together.");
+    };
+    auto fallback = [&](QString reason) {
+        if (leaving) return;
+        leaving = true;
+        timeout.stop();
+        log("Updater fallback: " + reason);
+        offline.setEnabled(false);
+        status.setText(reason + "\nOpening the installed Hub. Details are saved in the updater session log.");
+        process.kill();
+        QTimer::singleShot(1200, &window, [&] { launch(home()); });
     };
     QObject::connect(&offline, &QPushButton::clicked, &window, [&] {
         leaving = true;
@@ -31,7 +42,7 @@ int main(int argc, char** argv) {
     });
     QObject::connect(&process, &QProcess::errorOccurred, &window, [&] {
         if (leaving) return;
-        status.setText("Update check could not start. You can open the installed Hub below.");
+        fallback("Update check could not start: " + process.errorString());
     });
     QObject::connect(&process, &QProcess::finished, &window, [&](int code, QProcess::ExitStatus exit) {
         timeout.stop();
@@ -43,14 +54,15 @@ int main(int argc, char** argv) {
                 return;
             }
         }
-        status.setText("Update unavailable or verification failed. Your installed build is unchanged.\n" +
-                       QString::fromUtf8(process.readAllStandardError()).left(600));
+        fallback("Update unavailable or verification failed. " +
+                 QString::fromUtf8(process.readAllStandardError()).left(600));
     });
     QObject::connect(&timeout, &QTimer::timeout, &window, [&] {
-        process.kill();
-        status.setText("Update timed out. Open the installed Hub below.");
+        fallback("Update timed out. Your installed build is unchanged.");
     });
-    process.start("powershell.exe", {"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+    auto powershell = qEnvironmentVariable("SystemRoot", "C:/Windows") +
+                      "/System32/WindowsPowerShell/v1.0/powershell.exe";
+    process.start(powershell, {"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                   "-File", home() + "/Resources/update.ps1", "-Installed", home()});
     timeout.start(300000);
     window.show();
