@@ -1,5 +1,8 @@
 # DE ENGINE 0.4.0 — Visual Flow first steps
 
+## Clover Cottage template update
+The refreshed 0.4.0 build includes 25 Hub templates. Clover Cottage is a cozy, untimed gardening game: plant, water and harvest six flowers, then deliver a bouquet home. Original garden artwork, editable Lua, pause/restart, and gameplay regression tests are included. In Hub, open Templates and choose the Cozy category. Launch the updater to download the refreshed bundle.
+
 ## Updater launcher fix
 The updater now opens the installed Hub automatically when checking fails or times out, and records the reason in its session log. It uses the Windows system PowerShell path rather than relying on PATH. A real missing-script failure was tested and successfully opened the installed Hub. Source-only changes and unrelated release attachments do not install anything: publish a new compatible build ZIP to deliver an application update.
 

@@ -8,9 +8,11 @@ DE ENGINE lets you build a level, script its behavior in Visual Flow graphs or L
 
 ## Version
 
-**0.4.0** — beginner-friendly Visual Flow recipes and node discovery, batch authoring, 24 Hub templates, and a verified side-by-side updater. See `docs/Release-0.4.md` and the website's Visual Flow tutorial.
+**0.4.0** — beginner-friendly Visual Flow recipes and node discovery, batch authoring, 25 Hub templates, and a verified side-by-side updater. See `docs/Release-0.4.md` and the website's Visual Flow tutorial.
 
 ## Game Templates
+
+**New: Clover Cottage** — an untimed cozy garden. Plant, water and gather six flowers, then deliver a bouquet to the cottage. Find it in Hub → Templates → Cozy. Arrow keys select, Space interacts, Q pauses, R restarts, and M toggles sound. Editable Lua, original artwork, and gameplay regression tests are included.
 
 The engine ships with **23 playable, editable template projects**. Open any template from the Hub → Game templates dialog, press **F5** to play, and edit the Lua script to make it your own.
 

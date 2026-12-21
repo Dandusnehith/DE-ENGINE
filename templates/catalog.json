@@ -147,6 +147,13 @@
       "description": "Collect ten beacons while avoiding moving bars.",
       "controls": "Arrows: move   R: restart   Q: pause",
       "added": "0.3.0"
+    },
+    {
+      "name": "Clover Cottage",
+      "genre": "Cozy",
+      "description": "Grow six flowers. Bring a bouquet home. Take your time.",
+      "controls": "Arrows: select bed / cottage   SPACE: plant, water, harvest, deliver",
+      "added": "0.4.0"
     }
   ]
 }

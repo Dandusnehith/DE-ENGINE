@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "files": {
+    "background": "Assets/background.png",
+    "cover": "Assets/cover.png",
+    "hit": "Assets/hit.wav",
+    "music": "Assets/music.wav",
+    "reward": "Assets/reward.wav",
+    "tap": "Assets/tap.wav",
+    "game": "Scripts/Game.lua",
+    "bed": "Assets/bed.png",
+    "seed": "Assets/seed.png",
+    "sprout": "Assets/sprout.png",
+    "flower1": "Assets/flower1.png",
+    "flower2": "Assets/flower2.png",
+    "flower3": "Assets/flower3.png"
+  }
+}
